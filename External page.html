@@ -1,0 +1,2318 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CAMPUS CONNECTER – The Organized Pulse of Campus Life</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sora: ['Sora', 'sans-serif'],
+            dm: ['DM Sans', 'sans-serif'],
+          },
+          colors: {
+            primary: '#6B4EFF',
+            'primary-dark': '#5538e8',
+            'primary-light': '#8B72FF',
+            accent: '#00D4AA',
+            'accent-blue': '#4FC3F7',
+            navy: '#0A0A1A',
+            'navy-light': '#12122A',
+            'card-bg': '#F7F7FF',
+            'purple-soft': '#EEE9FF',
+            'teal-soft': '#E0FAF5',
+            'orange-soft': '#FFF3E0',
+          },
+          boxShadow: {
+            card: '0 2px 20px rgba(107,78,255,0.08)',
+            'card-hover': '0 8px 40px rgba(107,78,255,0.18)',
+            navbar: '0 2px 16px rgba(0,0,0,0.06)',
+          },
+          borderRadius: {
+            xl2: '16px',
+            xl3: '24px',
+            xl4: '32px',
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      color: #1a1a2e;
+      background: #fff;
+    }
+
+    .font-sora {
+      font-family: 'Sora', sans-serif;
+    }
+
+    /* Page routing */
+    .page {
+      display: none;
+    }
+
+    .pagehhh .active {
+      display: block;
+    }
+
+    /* Navbar */
+    .navbar {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: #fff;
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+    }
+
+    /* Gradient text */
+    .gradient-text {
+      background: linear-gradient(135deg, #6B4EFF 0%, #9B78FF 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .gradient-text-teal {
+      background: linear-gradient(135deg, #00D4AA 0%, #4FC3F7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Buttons */
+    .btn-primary {
+      background: linear-gradient(135deg, #6B4EFF 0%, #8B72FF 100%);
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 24px rgba(107, 78, 255, 0.35);
+    }
+
+    .btn-outline {
+      border: 1.5px solid #6B4EFF;
+      color: #6B4EFF;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      cursor: pointer;
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn-outline:hover {
+      background: #F0EBFF;
+    }
+
+    .btn-ghost {
+      color: #6B4EFF;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+      background: none;
+      border: none;
+      transition: opacity 0.2s;
+    }
+
+    .btn-ghost:hover {
+      opacity: 0.7;
+    }
+
+    .btn-dark {
+      background: #1a1a2e;
+      color: #fff;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.2s;
+      cursor: pointer;
+      border: none;
+    }
+
+    .btn-dark:hover {
+      background: #12122A;
+    }
+
+    /* Cards */
+    .feature-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      box-shadow: 0 2px 20px rgba(107, 78, 255, 0.08);
+      transition: all 0.3s;
+      border: 1px solid #f0eeff;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 40px rgba(107, 78, 255, 0.18);
+    }
+
+    /* Event card */
+    .event-card {
+      border-radius: 16px;
+      overflow: hidden;
+      background: #fff;
+      box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .event-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    }
+
+    /* Tag badge */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .tag-purple {
+      background: #EEE9FF;
+      color: #6B4EFF;
+    }
+
+    .tag-teal {
+      background: #E0FAF5;
+      color: #00B899;
+    }
+
+    .tag-orange {
+      background: #FFF3E0;
+      color: #E67E00;
+    }
+
+    .tag-pink {
+      background: #FFE9F3;
+      color: #E0006A;
+    }
+
+    .tag-live {
+      background: #FF3B30;
+      color: #fff;
+    }
+
+    .tag-new {
+      background: #6B4EFF;
+      color: #fff;
+    }
+
+    .tag-free {
+      background: #00D4AA;
+      color: #fff;
+    }
+
+    /* Nav link */
+    .nav-link {
+      font-size: 14px;
+      font-weight: 500;
+      color: #555;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+
+    .nav-link:hover,
+    .nav-link.active {
+      color: #6B4EFF;
+    }
+
+    /* Section heading */
+    .section-heading {
+      font-family: 'Sora', sans-serif;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    /* Auth split */
+    .auth-left {
+      background: linear-gradient(135deg, #3b2db5 0%, #6B4EFF 50%, #8B72FF 100%);
+      border-radius: 16px;
+      padding: 48px 40px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      min-height: 480px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      top: -50px;
+      left: -50px;
+      width: 200px;
+      height: 200px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 50%;
+    }
+
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      bottom: -30px;
+      right: -30px;
+      width: 150px;
+      height: 150px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+    }
+
+    /* Input field */
+    .input-field {
+      width: 100%;
+      border: 1.5px solid #e0e0f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s;
+      outline: none;
+      color: #1a1a2e;
+      background: #fff;
+    }
+
+    .input-field:focus {
+      border-color: #6B4EFF;
+      box-shadow: 0 0 0 3px rgba(107, 78, 255, 0.1);
+    }
+
+    .input-field::placeholder {
+      color: #aaa;
+    }
+
+    /* Select field */
+    .select-field {
+      width: 100%;
+      border: 1.5px solid #e0e0f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s;
+      outline: none;
+      color: #1a1a2e;
+      background: #fff;
+      appearance: none;
+    }
+
+    .select-field:focus {
+      border-color: #6B4EFF;
+    }
+
+    /* Textarea */
+    .textarea-field {
+      width: 100%;
+      border: 1.5px solid #e0e0f0;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      transition: border-color 0.2s;
+      outline: none;
+      color: #1a1a2e;
+      resize: vertical;
+    }
+
+    .textarea-field:focus {
+      border-color: #6B4EFF;
+    }
+
+    /* Stats badge */
+    .stat-badge {
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(10px);
+      border-radius: 12px;
+      padding: 12px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Hero dark card */
+    .hero-dark-card {
+      background: #0f0f23;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+
+    /* CTA section */
+    .cta-section {
+      background: linear-gradient(135deg, #6B4EFF 0%, #5538e8 100%);
+      border-radius: 24px;
+    }
+
+    /* Community card */
+    .community-card {
+      border-radius: 16px;
+      padding: 24px;
+      border: 1.5px solid #f0eeff;
+      background: #fff;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    .community-card:hover {
+      border-color: #6B4EFF;
+      box-shadow: 0 8px 32px rgba(107, 78, 255, 0.12);
+      transform: translateY(-2px);
+    }
+
+    /* Organizer feature */
+    .org-feature {
+      border-radius: 16px;
+      padding: 28px;
+      transition: all 0.3s;
+    }
+
+    /* Timeline / step */
+    .step-number {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #6B4EFF;
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #f1f1f1;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: #c5b8ff;
+      border-radius: 3px;
+    }
+
+    /* Pill filter */
+    .filter-pill {
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      font-weight: 500;
+      border: 1.5px solid #e0e0f0;
+      background: #fff;
+      color: #555;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .filter-pill:hover,
+    .filter-pill.active {
+      background: #6B4EFF;
+      color: #fff;
+      border-color: #6B4EFF;
+    }
+
+    .filter-pill.all {
+      background: #6B4EFF;
+      color: #fff;
+      border-color: #6B4EFF;
+    }
+
+    /* Icon circle */
+    .icon-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .icon-circle-purple {
+      background: #EEE9FF;
+    }
+
+    .icon-circle-teal {
+      background: #E0FAF5;
+    }
+
+    .icon-circle-orange {
+      background: #FFF3E0;
+    }
+
+    .icon-circle-blue {
+      background: #E3F0FF;
+    }
+
+    /* Divider */
+    .divider {
+      height: 1px;
+      background: #f0eeff;
+      margin: 0;
+    }
+
+    /* Social btn */
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: 1.5px solid #e0e0f0;
+      border-radius: 8px;
+      padding: 11px 24px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      background: #fff;
+      color: #333;
+    }
+
+    .social-btn:hover {
+      border-color: #6B4EFF;
+      background: #F7F7FF;
+    }
+
+    /* Testimonial */
+    .testimonial-card {
+      background: #fff;
+      border-radius: 16px;
+      padding: 28px;
+      border: 1px solid #f0eeff;
+      box-shadow: 0 2px 16px rgba(107, 78, 255, 0.06);
+    }
+
+    /* Avatar stack */
+    .avatar-stack {
+      display: flex;
+    }
+
+    .avatar-stack img,
+    .avatar-stack div {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid #fff;
+      margin-left: -8px;
+    }
+
+    .avatar-stack> :first-child {
+      margin-left: 0;
+    }
+
+    /* Smooth transitions between pages */
+    .page {
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+      display: none;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-menu.open {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        padding: 16px;
+        background: #fff;
+        border-top: 1px solid #f0eeff;
+      }
+
+      .desktop-nav {
+        display: none;
+      }
+    }
+
+    /* Hero grid image */
+    .hero-image-box {
+      background: #0f0f23;
+      border-radius: 20px;
+      overflow: hidden;
+      min-height: 280px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+    }
+
+    /* Progress bar */
+    .progress-bar {
+      height: 6px;
+      background: #f0eeff;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6B4EFF, #00D4AA);
+      border-radius: 3px;
+    }
+
+    /* Map placeholder */
+    .map-placeholder {
+      background: linear-gradient(135deg, #e8e8f5 0%, #d0d0e8 100%);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #888;
+      font-size: 13px;
+    }
+
+    /* FAQ item */
+    .faq-item {
+      border-bottom: 1px solid #f0eeff;
+      padding: 16px 0;
+      cursor: pointer;
+    }
+
+    .faq-item:last-child {
+      border-bottom: none;
+    }
+
+    /* Footer link */
+    .footer-link {
+      font-size: 13px;
+      color: #888;
+      transition: color 0.2s;
+      cursor: pointer;
+    }
+
+    .footer-link:hover {
+      color: #6B4EFF;
+    }
+
+    /* Search bar */
+    .search-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fff;
+      border: 1.5px solid #e0e0f0;
+      border-radius: 10px;
+      padding: 10px 16px;
+      transition: border-color 0.2s;
+    }
+
+    .search-bar:focus-within {
+      border-color: #6B4EFF;
+    }
+
+    .search-bar input {
+      border: none;
+      outline: none;
+      font-size: 14px;
+      color: #333;
+      background: transparent;
+      flex: 1;
+    }
+
+    /* Discover section grid */
+    .discover-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 768px) {
+      .discover-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Team member card */
+    .team-card {
+      text-align: center;
+    }
+
+    .team-card img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+      border-radius: 16px;
+      margin-bottom: 12px;
+    }
+
+    /* Counter */
+    .counter-box {
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ==================== SHARED NAVBAR ==================== -->
+  <nav class="navbar" id="mainNavbar">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-2 cursor-pointer" onclick="navigateTo('home')">
+        <div class="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" />
+            <rect x="9" y="2" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+            <rect x="2" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+            <rect x="9" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.3" />
+          </svg>
+        </div>
+        <span class="font-sora font-700 text-base text-navy" style="font-weight:700">CAMPUS CONNECTER</span>
+      </div>
+
+      <!-- Desktop Nav -->
+      <div class="desktop-nav hidden md:flex items-center gap-8">
+        <span class="nav-link" onclick="navigateTo('events')">Events</span>
+        <span class="nav-link" onclick="navigateTo('organizers')">Organizers</span>
+        <span class="nav-link" onclick="navigateTo('communities')">Communities</span>
+        <span class="nav-link" onclick="navigateTo('about')">About</span>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <button class="btn-ghost hidden md:block" onclick="navigateTo('login')">Sign In</button>
+        <button class="btn-primary text-sm" onclick="navigateTo('signup')">Get Started</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <div class="page active" id="page-home">
+
+    <!-- Hero Section -->
+    <section class="max-w-7xl mx-auto px-6 pt-16 pb-20">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+        <div>
+          <div class="tag tag-purple mb-5">⚡ The Pulse of Campus</div>
+          <h1 class="section-heading text-5xl lg:text-6xl text-navy mb-6 leading-tight">
+            The Organized<br />Pulse of <span class="gradient-text">Campus<br />Life</span>
+          </h1>
+          <p class="text-gray-500 text-base leading-relaxed mb-8 max-w-md">
+            Collage bridges the gap between ambitious student organizers and the campus community. Elevate every event
+            with professional management tools.
+          </p>
+          <div class="flex items-center gap-4 flex-wrap">
+            <button class="btn-primary" onclick="navigateTo('signup')">Get Started</button>
+            <button class="btn-ghost flex items-center gap-2" onclick="navigateTo('events')">
+              View Demo
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <path d="M3 8h10M9 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                  stroke-linejoin="round" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Hero Card -->
+        <div class="hero-image-box relative">
+          <div class="flex items-start justify-between mb-6">
+            <div>
+              <div class="text-white font-sora font-bold text-xl mb-1">Student Life</div>
+              <div class="text-gray-400 text-sm">Your campus, curated.</div>
+            </div>
+            <div class="flex gap-2">
+              <div class="w-8 h-8 rounded-full bg-accent flex items-center justify-center text-white text-xs">🎵</div>
+              <div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white text-xs">🎨</div>
+            </div>
+          </div>
+          <!-- Decorative campus illustration -->
+          <div class="flex justify-center mb-6">
+            <div class="relative">
+              <div class="w-24 h-24 rounded-full bg-accent flex items-center justify-center text-4xl">🎓</div>
+              <div
+                class="absolute -top-2 -right-2 w-10 h-10 rounded-full bg-orange-400 flex items-center justify-center text-xl">
+                📚</div>
+              <div
+                class="absolute -bottom-1 -left-3 w-8 h-8 rounded-full bg-primary flex items-center justify-center text-lg">
+                🎸</div>
+            </div>
+          </div>
+          <div class="flex items-end justify-between">
+            <div>
+              <div
+                style="color:#00D4AA; font-size:11px; font-weight:700; letter-spacing:0.08em; text-transform:uppercase;">
+                SAFEE WORK</div>
+            </div>
+            <div class="stat-badge">
+              <div class="text-white text-xs font-medium mb-1">🏆 Today's Event</div>
+              <div class="text-white font-sora font-bold text-lg">12, 450+</div>
+              <div class="text-gray-400 text-xs">Campus Attendees</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Why Collage Section -->
+    <section class="max-w-7xl mx-auto px-6 py-20">
+      <div class="text-center mb-12">
+        <h2 class="section-heading text-4xl text-navy mb-4">Why Collage?</h2>
+        <p class="text-gray-500 max-w-lg mx-auto">The toolkit for a thriving campus ecosystem, designed for
+          administrators and beloved by students.</p>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="feature-card">
+          <div class="icon-circle icon-circle-teal mb-4">🔍</div>
+          <h3 class="font-sora font-700 text-lg text-navy mb-2" style="font-weight:700">Seamless Discovery</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">Students connect with events they actually care about through
+            our curated, personalized recommendation engine.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-circle icon-circle-orange mb-4">⚡</div>
+          <h3 class="font-sora font-700 text-lg text-navy mb-2" style="font-weight:700">Efficient Management</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">A unified platform for organizers to handle ticket tracking,
+            logistics, and attendee communications with ease.</p>
+        </div>
+        <div class="feature-card">
+          <div class="icon-circle icon-circle-purple mb-4">📊</div>
+          <h3 class="font-sora font-700 text-lg text-navy mb-2" style="font-weight:700">Real-Time Analytics</h3>
+          <p class="text-gray-500 text-sm leading-relaxed">Gain instant insights on engagement. Track RSVPs on
+            attendance metrics and measure campus impact in real time.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Discover & Create Section -->
+    <section class="max-w-7xl mx-auto px-6 pb-20">
+      <div class="discover-grid">
+        <!-- Discover & Enter -->
+        <div style="background:#F7F7FF; border-radius:20px; padding:32px;">
+          <h3 class="font-sora font-bold text-2xl text-navy mb-2">Discover & Enter</h3>
+          <div class="flex flex-col gap-3 mb-6">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center text-base">🎯</div>
+              <div>
+                <div class="font-semibold text-sm text-navy">Flash Browse</div>
+                <div class="text-xs text-gray-500">Swipe through curated events that match your vibe and energy every
+                  day.</div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-base">💡</div>
+              <div>
+                <div class="font-semibold text-sm text-navy">Smart Interests</div>
+                <div class="text-xs text-gray-500">Tell us what you love and we surface the perfect blend of events for
+                  you.</div>
+              </div>
+            </div>
+          </div>
+          <!-- Event ticket mockup -->
+          <div
+            style="background:linear-gradient(135deg,#1a1a3e,#2d2d6b); border-radius:14px; padding:20px; position:relative; overflow:hidden;">
+            <div
+              style="position:absolute;top:0;right:0;width:80px;height:80px;background:rgba(107,78,255,0.3);border-radius:50%;transform:translate(20px,-20px);">
+            </div>
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-8 h-8 rounded-lg bg-green-400 flex items-center justify-center text-white text-sm">🎵</div>
+              <div>
+                <div class="text-white text-xs font-bold">MUSIC</div>
+              </div>
+            </div>
+            <div class="text-white font-sora font-bold text-base mb-1">Music Night 2024</div>
+            <div class="flex items-center justify-between">
+              <div class="text-gray-400 text-xs">Oct 24 • Main Quad</div>
+              <button class="btn-primary text-xs py-1.5 px-3">Join Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Create & Track -->
+        <div style="background:#F7F7FF; border-radius:20px; padding:32px;">
+          <h3 class="font-sora font-bold text-2xl text-navy mb-2">Create & Track</h3>
+          <div class="flex flex-col gap-3 mb-6">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-base">💰</div>
+              <div>
+                <div class="font-semibold text-sm text-navy">Automated Budgeting</div>
+                <div class="text-xs text-gray-500">Track every dollar automatically: stay in real time with your spend.
+                </div>
+              </div>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-teal-100 flex items-center justify-center text-base">📧</div>
+              <div>
+                <div class="font-semibold text-sm text-navy">Attendee Outreach</div>
+                <div class="text-xs text-gray-500">Seamlessly send updates, reminders, and feedback forms to all
+                  attendees.</div>
+              </div>
+            </div>
+          </div>
+          <!-- Analytics bar chart mockup -->
+          <div style="background:#fff; border-radius:14px; padding:20px; border:1px solid #f0eeff;">
+            <div class="text-xs text-gray-500 mb-3 font-medium">Registration Overview</div>
+            <div class="flex items-end gap-2" style="height:80px;">
+              <div style="flex:1; background:#EEE9FF; border-radius:4px 4px 0 0; height:40%;"></div>
+              <div style="flex:1; background:#6B4EFF; border-radius:4px 4px 0 0; height:70%;"></div>
+              <div style="flex:1; background:#EEE9FF; border-radius:4px 4px 0 0; height:55%;"></div>
+              <div style="flex:1; background:#00D4AA; border-radius:4px 4px 0 0; height:90%;"></div>
+              <div style="flex:1; background:#EEE9FF; border-radius:4px 4px 0 0; height:65%;"></div>
+              <div style="flex:1; background:#EEE9FF; border-radius:4px 4px 0 0; height:45%;"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Current Pulse Section -->
+    <section class="max-w-7xl mx-auto px-6 pb-20">
+      <div class="flex items-center justify-between mb-8">
+        <div>
+          <h2 class="section-heading text-3xl text-navy mb-2">The Current Pulse</h2>
+          <p class="text-gray-500 text-sm">Fastest events happening on your campus this weekend.</p>
+        </div>
+        <a href="#" class="text-primary text-sm font-semibold hover:underline flex items-center gap-1"
+          onclick="navigateTo('events'); return false;">
+          See All Events
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+              stroke-linejoin="round" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Event 1 -->
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#0a0a1a,#1a1a3e); padding:28px 24px; min-height:180px; display:flex; align-items:flex-end; position:relative; overflow:hidden;">
+            <div
+              style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;">
+              <div style="font-size:48px;opacity:0.15;">⚡</div>
+            </div>
+            <div class="relative z-10">
+              <div class="text-white font-sora font-bold text-xl">TECH<br />SYMPOS<span style="color:#6B4EFF;">SM</span>
+              </div>
+            </div>
+            <div class="absolute top-3 left-3"><span class="tag tag-new">NEW</span></div>
+          </div>
+          <div class="p-4">
+            <div class="text-xs text-gray-400 mb-1">🕐 Oct 27 • 09:00 AM</div>
+            <div class="font-semibold text-sm text-navy mb-3">Campus Tech Symposium</div>
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-400">Free Details</span>
+              </div>
+              <button class="btn-primary text-xs py-1.5 px-3">Join Now</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event 2 -->
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#0f0a2e,#1e1050); padding:28px 24px; min-height:180px; display:flex; align-items:flex-end; position:relative; overflow:hidden;">
+            <div
+              style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:64px;opacity:0.12;">
+              🎵</div>
+            <div class="relative z-10">
+              <div class="text-white font-sora font-bold text-xl">SEIN</div>
+            </div>
+            <div class="absolute top-3 left-3"><span class="tag" style="background:#8B72FF;color:#fff;">Music</span>
+            </div>
+          </div>
+          <div class="p-4">
+            <div class="text-xs text-gray-400 mb-1">🕐 Oct 27 • 08:00 PM</div>
+            <div class="font-semibold text-sm text-navy mb-1">Indigo Rhythm Night</div>
+            <div class="text-xs text-gray-500 mb-3">An electrifying night of soul, rhythm & blues, and jazz.</div>
+            <div class="flex items-center justify-between">
+              <span class="tag tag-pink text-xs">Buy Now</span>
+              <button class="btn-outline text-xs py-1.5 px-3">Details</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Event 3 -->
+        <div class="event-card">
+          <div
+            style="min-height:180px; overflow:hidden; background:#f5f0e8; display:flex; align-items:center; justify-content:center;">
+            <div style="font-size:80px; opacity:0.3;">🌸</div>
+          </div>
+          <div class="p-4">
+            <div class="text-xs text-gray-400 mb-1">🕐 Oct 27 • 11:00 AM</div>
+            <div class="font-semibold text-sm text-navy mb-1">Global Arts Festival</div>
+            <div class="text-xs text-gray-500 mb-3">Celebrating global art through painting, sculpture, and music.</div>
+            <div class="flex items-center justify-between">
+              <span class="tag tag-free text-xs">Free</span>
+              <button class="btn-primary text-xs py-1.5 px-3">Join Now</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="max-w-7xl mx-auto px-6 pb-20">
+      <div class="cta-section p-16 text-center">
+        <h2 class="font-sora font-bold text-4xl text-white mb-4">Ready to Pulse?</h2>
+        <p class="text-purple-200 mb-8 max-w-md mx-auto">Join the 12,000+ students already making their campus
+          experiences unforgettable with Collage.</p>
+        <div class="flex items-center justify-center gap-4 flex-wrap">
+          <button class="bg-white text-primary font-semibold px-6 py-3 rounded-lg hover:shadow-lg transition-all"
+            onclick="navigateTo('signup')">Create Account</button>
+          <button
+            class="border border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-primary transition-all"
+            onclick="navigateTo('contact')">Contact Us</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background:#F7F7FF; border-top:1px solid #f0eeff;" class="py-12">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="flex flex-col md:flex-row items-start justify-between gap-8 mb-10">
+          <div>
+            <div class="flex items-center gap-2 mb-3">
+              <div class="w-7 h-7 rounded-lg bg-primary flex items-center justify-center">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                  <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" />
+                  <rect x="9" y="2" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+                  <rect x="2" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+                  <rect x="9" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.3" />
+                </svg>
+              </div>
+              <span class="font-sora font-bold text-navy">CAMPUS CONNECTER</span>
+            </div>
+            <p class="text-gray-500 text-xs max-w-xs">© 2026 Collage Event Management. The Organized Pulse.</p>
+          </div>
+          <div class="flex gap-12">
+            <div>
+              <div class="font-semibold text-sm text-navy mb-3">Links</div>
+              <div class="flex flex-col gap-2">
+                <span class="footer-link" onclick="navigateTo('events')">Events</span>
+                <span class="footer-link" onclick="navigateTo('communities')">Communities</span>
+                <span class="footer-link" onclick="navigateTo('organizers')">For Organizers</span>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold text-sm text-navy mb-3">Legal</div>
+              <div class="flex flex-col gap-2">
+                <span class="footer-link">Privacy Policy</span>
+                <span class="footer-link">Terms of Service</span>
+                <span class="footer-link">Campus Guidelines</span>
+              </div>
+            </div>
+            <div>
+              <div class="font-semibold text-sm text-navy mb-3">Support</div>
+              <div class="flex flex-col gap-2">
+                <span class="footer-link" onclick="navigateTo('contact')">Contact Support</span>
+                <span class="footer-link">Help Center</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== COMMUNITIES PAGE ==================== -->
+  <div class="page" id="page-communities">
+
+    <!-- Hero -->
+    <section style="background:linear-gradient(135deg,#fff 0%,#F7F7FF 100%);" class="py-20">
+      <div class="max-w-7xl mx-auto px-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+          <div>
+            <div class="tag tag-purple mb-5">Campus Pulse</div>
+            <h1 class="section-heading text-5xl text-navy mb-6 leading-tight">
+              The heartbeat of <span class="gradient-text">student life.</span>
+            </h1>
+            <p class="text-gray-500 text-base leading-relaxed mb-8">
+              Discover 150+ academic-led organizations where ideas turn into impact—from robotics to renaissance art.
+              Find your niche and leave your mark.
+            </p>
+            <div class="search-bar max-w-sm">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <circle cx="7" cy="7" r="4" stroke="#aaa" stroke-width="1.5" />
+                <path d="M10.5 10.5l3 3" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" />
+              </svg>
+              <input type="text" placeholder="Search communities..." />
+            </div>
+          </div>
+          <div>
+            <div style="background:#0f0f23; border-radius:16px; padding:20px;">
+              <div class="text-gray-400 text-xs mb-3 font-semibold uppercase tracking-wider">Trending Now</div>
+              <div class="flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                  <span class="text-white text-sm">🎨 The Design Guild (↑ 12%)</span>
+                  <span class="text-accent text-xs font-semibold">Hot 🔥</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="text-white text-sm">🎭 Slam Writ-Vers Slience (MK24)</span>
+                  <span class="text-gray-400 text-xs">Rising</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Communities -->
+    <section class="max-w-7xl mx-auto px-6 py-16">
+      <div class="flex items-center justify-between mb-8">
+        <h2 class="section-heading text-3xl text-navy">Featured Communities</h2>
+        <div class="flex gap-2">
+          <button
+            class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center hover:border-primary hover:text-primary transition-all">‹</button>
+          <button
+            class="w-9 h-9 rounded-full border border-gray-200 flex items-center justify-center hover:border-primary hover:text-primary transition-all">›</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+        <!-- Large featured card -->
+        <div class="community-card" style="background:linear-gradient(135deg,#F7F7FF,#EEE9FF);">
+          <div class="icon-circle icon-circle-purple mb-4">🎨</div>
+          <h3 class="font-sora font-bold text-xl text-navy mb-2">The Design Guild</h3>
+          <p class="text-gray-500 text-sm mb-4">Bridging the gap between arts and digital mediums, and the creative
+            display lens of culture on campus.</p>
+          <div class="flex items-center gap-4 mb-6">
+            <div class="avatar-stack">
+              <div
+                style="background:#6B4EFF;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;">
+                A</div>
+              <div
+                style="background:#00D4AA;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;">
+                B</div>
+              <div
+                style="background:#FF6B6B;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;">
+                C</div>
+            </div>
+            <span class="text-xs text-gray-500">147 · Active organized</span>
+          </div>
+          <button class="btn-primary w-full justify-center" style="justify-content:center;">Join Guild</button>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <!-- Debate Society -->
+          <div class="community-card flex items-start gap-4">
+            <div class="icon-circle icon-circle-orange flex-shrink-0">🎤</div>
+            <div class="flex-1">
+              <div class="flex items-start justify-between gap-2">
+                <h4 class="font-sora font-bold text-base text-navy">Debate Society</h4>
+                <span class="tag tag-purple text-xs">Active</span>
+              </div>
+              <p class="text-gray-500 text-xs mt-1 mb-2">Voice your opinion, build critical thinking, and connect with
+                campus debate.</p>
+              <div class="flex items-center gap-3 text-xs text-gray-400">
+                <span>1.2k Members</span>
+                <span>·</span>
+                <span>42 Discussions</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Green Campus -->
+          <div class="community-card flex items-start gap-4">
+            <div class="icon-circle icon-circle-teal flex-shrink-0">🌿</div>
+            <div class="flex-1">
+              <h4 class="font-sora font-bold text-base text-navy mb-1">Green Campus</h4>
+              <p class="text-gray-500 text-xs mb-2">Leading for a sustainable, resource-efficient campus environment.
+              </p>
+              <div class="text-xs text-gray-400">29 Events</div>
+            </div>
+          </div>
+
+          <!-- Startup Lab -->
+          <div class="community-card flex items-start gap-4">
+            <div class="icon-circle icon-circle-purple flex-shrink-0">🚀</div>
+            <div class="flex-1">
+              <h4 class="font-sora font-bold text-base text-navy mb-1">Startup Lab</h4>
+              <p class="text-gray-500 text-xs mb-2">For the campus entrepreneur: ideas, venture, and networks that last.
+              </p>
+              <div class="text-xs text-gray-400">8 Events</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Can't find tribe CTA -->
+    <section class="max-w-7xl mx-auto px-6 pb-16">
+      <div
+        style="background:linear-gradient(135deg,#6B4EFF,#9B78FF); border-radius:24px; padding:48px; position:relative; overflow:hidden;">
+        <div
+          style="position:absolute;right:0;top:0;bottom:0;width:40%;background:rgba(255,255,255,0.05);clip-path:polygon(20% 0%,100% 0%,100% 100%,0% 100%);">
+        </div>
+        <div class="relative z-10 max-w-md">
+          <h2 class="font-sora font-bold text-3xl text-white mb-3">Can't find your tribe? Create it.</h2>
+          <p class="text-purple-200 text-sm mb-8">The Academic Curator supports up to 200 student organizations. The
+            process is simple, and joining the platform is free. Start your community journey today.</p>
+          <div class="flex gap-3 flex-wrap">
+            <button
+              class="bg-white text-primary font-semibold px-6 py-3 rounded-lg hover:shadow-lg transition-all text-sm">Start
+              a Community</button>
+            <button
+              class="border border-white text-white font-semibold px-6 py-3 rounded-lg hover:bg-white hover:text-primary transition-all text-sm">Browse
+              Handbook</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Category tabs -->
+    <section class="max-w-7xl mx-auto px-6 pb-8">
+      <div class="flex flex-wrap gap-3">
+        <button class="filter-pill all">Science</button>
+        <button class="filter-pill">Arts & Music</button>
+        <button class="filter-pill">Athletics</button>
+        <button class="filter-pill">Languages</button>
+        <button class="filter-pill">Social Good</button>
+        <button class="filter-pill">Gaming</button>
+      </div>
+    </section>
+
+    <!-- Footer (reused) -->
+    <footer style="background:#F7F7FF; border-top:1px solid #f0eeff;" class="py-10 mt-10">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-md bg-primary flex items-center justify-center"><svg width="12" height="12"
+              viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" />
+              <rect x="9" y="2" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+              <rect x="2" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+              <rect x="9" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.3" />
+            </svg></div>
+          <span class="font-sora font-bold text-sm text-navy">The Academic Curator</span>
+        </div>
+        <div class="flex gap-6">
+          <span class="footer-link">Privacy Policy</span>
+          <span class="footer-link">Terms of Service</span>
+          <span class="footer-link">Campus Guidelines</span>
+          <span class="footer-link" onclick="navigateTo('contact')">Contact Support</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== ABOUT PAGE ==================== -->
+  <div class="page" id="page-about">
+    <section class="max-w-7xl mx-auto px-6 py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-20">
+        <div>
+          <div class="tag tag-purple mb-5">Our Story</div>
+          <h1 class="section-heading text-5xl text-navy mb-6 leading-tight">
+            Synchronizing the Academic Pulse of <span class="gradient-text">Campus Life.</span>
+          </h1>
+          <p class="text-gray-500 text-base leading-relaxed">
+            At The Academic Curator, we believe that education extends beyond the classroom. Our mission is to bridge
+            the gap between fragmented information and meaningful digital student engagement through unified digital
+            experiences.
+          </p>
+        </div>
+        <div class="relative">
+          <div
+            style="background:#e8e8f5; border-radius:20px; height:320px; display:flex; align-items:center; justify-content:center; font-size:80px;">
+            🏫</div>
+          <div
+            style="position:absolute;bottom:-16px;left:-16px;background:#fff;border-radius:16px;padding:16px 20px;box-shadow:0 8px 32px rgba(0,0,0,0.1);">
+            <div class="text-xs text-gray-500 mb-1">Centralized Hub</div>
+            <div class="font-sora font-bold text-navy text-sm">Everything in one place</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- The Challenge -->
+      <div class="mb-20">
+        <h2 class="section-heading text-3xl text-navy text-center mb-4">The Challenge of Fragmentation</h2>
+        <p class="text-gray-500 text-center mb-12 max-w-lg mx-auto">Campus life is vibrant, but to date, no one has
+          built the solution for a distributed pulse.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+          <div class="feature-card">
+            <div class="icon-circle icon-circle-orange mb-4">⚠️</div>
+            <h3 class="font-sora font-bold text-lg text-navy mb-2">The Problem</h3>
+            <p class="text-gray-500 text-sm mb-4">Information is scattered across emails, bulletin boards, and WhatsApp
+              chats. Critical opportunities are missed, student turnout is dropping, and there's no easy way to raise
+              visibility.</p>
+            <div class="flex gap-2 flex-wrap">
+              <span class="tag tag-orange">Connections Gap</span>
+              <span class="tag tag-purple">Low Turnout</span>
+            </div>
+          </div>
+          <div class="feature-card">
+            <div class="icon-circle icon-circle-teal mb-4">✨</div>
+            <h3 class="font-sora font-bold text-lg text-navy mb-2">The Solution</h3>
+            <p class="text-gray-500 text-sm">Collage creates a unified digital layer that aggregates, notifies, and
+              celebrates campus life. Intelligent, real-time integration of every one.</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div style="background:linear-gradient(135deg,#EEE9FF,#F7F7FF); border-radius:16px; padding:28px;">
+            <div class="icon-circle icon-circle-purple mb-3">🔄</div>
+            <h4 class="font-sora font-bold text-base text-navy mb-2">Real-time Sync</h4>
+            <p class="text-gray-500 text-sm">Synchronize all campus activity systems into a single beautiful interface.
+              No more missed events.</p>
+          </div>
+          <div style="background:linear-gradient(135deg,#E3F0FF,#F7F7FF); border-radius:16px; padding:28px;">
+            <div class="icon-circle icon-circle-blue mb-3">📊</div>
+            <h4 class="font-sora font-bold text-base text-navy mb-2">Institutional Analytics</h4>
+            <p class="text-gray-500 text-sm">Empowering admin with data that tells the student engagement and campus
+              wellbeing story.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Our Story Text -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 mb-20 items-start">
+        <div>
+          <h2 class="section-heading text-3xl text-navy mb-4">Our Story</h2>
+          <div class="w-12 h-1 bg-primary rounded mb-6"></div>
+        </div>
+        <div>
+          <p class="text-gray-600 text-base leading-relaxed mb-4">Founded in 2012 by a group of educators and
+            technologists at Harvard, The Academic Curator began as an experiment to prove that while virtual events are
+            a more connected form of learning, student frustration was still rising.</p>
+          <p class="text-gray-600 text-base leading-relaxed mb-8">The future wasn't quality of one event. By applying
+            our founding principle to "be everything" our Midwest students what mattered to them.</p>
+          <div class="grid grid-cols-3 gap-6">
+            <div class="counter-box">
+              <div class="font-sora font-bold text-3xl text-primary">12+</div>
+              <div class="text-xs text-gray-500 mt-1">Years of Impact</div>
+            </div>
+            <div class="counter-box">
+              <div class="font-sora font-bold text-3xl text-primary">150k</div>
+              <div class="text-xs text-gray-500 mt-1">Students Reached</div>
+            </div>
+            <div class="counter-box">
+              <div class="font-sora font-bold text-3xl text-primary">1.2M</div>
+              <div class="text-xs text-gray-500 mt-1">Events Tracked</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Team -->
+      <div class="mb-20">
+        <h2 class="section-heading text-3xl text-navy text-center mb-3">Meet the Curators</h2>
+        <p class="text-gray-500 text-center mb-12">The most human things in our story.</p>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+          <div class="team-card">
+            <div
+              style="background:linear-gradient(135deg,#e8e8f5,#d0d8f5); border-radius:16px; height:180px; display:flex; align-items:center; justify-content:center; font-size:48px; margin-bottom:12px;">
+              👨‍💼</div>
+            <div class="font-semibold text-sm text-navy">Dr. Harsh Borse</div>
+            <div class="text-xs text-gray-500">Founder & CEO</div>
+          </div>
+          <div class="team-card">
+            <div
+              style="background:linear-gradient(135deg,#f5e8f5,#e8d0f5); border-radius:16px; height:180px; display:flex; align-items:center; justify-content:center; font-size:48px; margin-bottom:12px;">
+              👩‍💼</div>
+            <div class="font-semibold text-sm text-navy">Kushagra Sharma</div>
+            <div class="text-xs text-gray-500">Head of Research & CTO</div>
+          </div>
+          <div class="team-card">
+            <div
+              style="background:linear-gradient(135deg,#e8f5f0,#d0f5e8); border-radius:16px; height:180px; display:flex; align-items:center; justify-content:center; font-size:48px; margin-bottom:12px;">
+              👨‍🔬</div>
+            <div class="font-semibold text-sm text-navy">Julian Frost</div>
+            <div class="text-xs text-gray-500">CTO</div>
+          </div>
+          <div class="team-card">
+            <div
+              style="background:linear-gradient(135deg,#f5f0e8,#f5e8d0); border-radius:16px; height:180px; display:flex; align-items:center; justify-content:center; font-size:48px; margin-bottom:12px;">
+              👩‍🎨</div>
+            <div class="font-semibold text-sm text-navy">Maya Rodriguez</div>
+            <div class="text-xs text-gray-500">Head of Design</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Let's Connect -->
+      <div style="background:#F7F7FF; border-radius:24px; padding:48px;">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div>
+            <h2 class="section-heading text-3xl text-navy mb-6">Let's Connect</h2>
+            <p class="text-gray-500 text-sm mb-8">Are you an academic looking to develop for your campus community? Our
+              team is ready to help you make your mark.</p>
+            <div class="flex flex-col gap-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg bg-primary-soft flex items-center justify-center text-primary"
+                  style="background:#EEE9FF;">✉️</div>
+                <span class="text-sm text-gray-600">kushagrpawansharma240@gmail.com</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#EEE9FF;">📍</div>
+                <span class="text-sm text-gray-600">Innovation Avenue, Suite 400, Cambridge, MA</span>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#EEE9FF;">📞</div>
+                <span class="text-sm text-gray-600">+91 9098303420</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-semibold text-gray-600 mb-1 block">First Name</label>
+                <input class="input-field" placeholder="Enter first name" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-gray-600 mb-1 block">Last Name</label>
+                <input class="input-field" placeholder="Enter last name" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Email</label>
+              <input class="input-field" type="email" placeholder="your@campus.edu" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1 block">Message</label>
+              <textarea class="textarea-field" rows="4" placeholder="Tell us about your campus plans..."></textarea>
+            </div>
+            <button class="btn-primary w-full justify-center" style="justify-content:center;">Send Inquiry</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer style="background:#F7F7FF; border-top:1px solid #f0eeff;" class="py-10">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-md bg-primary flex items-center justify-center"><svg width="12" height="12"
+              viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" />
+              <rect x="9" y="2" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+              <rect x="2" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+              <rect x="9" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.3" />
+            </svg></div>
+          <span class="font-sora font-bold text-sm text-navy">The Academic Curator</span>
+        </div>
+        <div class="flex gap-6">
+          <span class="footer-link">Privacy Policy</span>
+          <span class="footer-link">Terms of Service</span>
+          <span class="footer-link">Campus Guidelines</span>
+          <span class="footer-link" onclick="navigateTo('contact')">Contact Support</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== EVENTS PAGE ==================== -->
+  <div class="page" id="page-events">
+    <section class="max-w-7xl mx-auto px-6 py-16">
+      <h1 class="section-heading text-5xl text-navy mb-3">
+        Discover the <span class="gradient-text">Pulse</span> of Your Campus.
+      </h1>
+      <p class="text-gray-500 mb-8">Find events that spark your passion and connect your community.</p>
+
+      <!-- Search & Filter -->
+      <div class="flex flex-wrap gap-4 mb-8 items-center">
+        <div class="search-bar flex-1 min-w-64">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+            <circle cx="7" cy="7" r="4" stroke="#aaa" stroke-width="1.5" />
+            <path d="M10.5 10.5l3 3" stroke="#aaa" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+          <input type="text" placeholder="Search topics, types..." />
+        </div>
+        <button class="filter-pill flex items-center gap-2">📅 Filter Date</button>
+        <button class="filter-pill flex items-center gap-2">🎯 # RSVP</button>
+        <button class="btn-primary">Explore</button>
+      </div>
+
+      <!-- Category pills -->
+      <div class="flex flex-wrap gap-3 mb-10">
+        <button class="filter-pill all">Trending Now</button>
+        <button class="filter-pill">Arts Week</button>
+        <button class="filter-pill">Fundraisers</button>
+        <button class="filter-pill">Art Gallery</button>
+        <button class="filter-pill">Basketball</button>
+        <button class="filter-pill">Job Fairs</button>
+      </div>
+
+      <!-- Events grid row 1 -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+        <!-- Card 1 -->
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#1a0a2e,#3d1a6e); min-height:160px; display:flex; align-items:flex-end; padding:16px; position:relative;">
+            <span class="absolute top-2 left-2 tag tag-live text-xs">ART</span>
+            <div class="text-white font-sora font-bold text-sm">Midnight Canvas: Collective Expressio...</div>
+          </div>
+          <div class="p-3">
+            <div class="text-xs text-gray-400 mb-1">Oct 31 • 08:00 PM</div>
+            <div class="font-semibold text-xs text-navy mb-2">Midnight Canvas: Collective Expressions</div>
+            <div class="flex gap-1 flex-wrap mb-2">
+              <span class="tag tag-purple" style="font-size:10px;padding:2px 8px;">Fine Arts</span>
+            </div>
+            <div class="flex justify-between items-center">
+              <span class="text-xs text-gray-500">View Details</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#0a1a2e,#1a2e5e); min-height:160px; display:flex; align-items:flex-end; padding:16px; position:relative;">
+            <span class="absolute top-2 left-2 tag"
+              style="background:#FF9500;color:#fff;font-size:10px;padding:2px 8px;">HACK</span>
+            <div class="text-white font-sora font-bold text-sm">Neural House: 48-Hour Ahternetwork Challenge</div>
+          </div>
+          <div class="p-3">
+            <div class="text-xs text-gray-400 mb-1">Oct 27 • 09:00 AM</div>
+            <div class="font-semibold text-xs text-navy mb-2">Neural House: 48-Hour Ahternetwork Challenge</div>
+            <div class="flex gap-1 flex-wrap mb-2">
+              <span class="tag tag-purple" style="font-size:10px;padding:2px 8px;">678 Registration</span>
+            </div>
+            <div class="text-xs text-gray-500">Hourly Talks</div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#0a2a1e,#1a5e3a); min-height:160px; display:flex; align-items:flex-end; padding:16px; position:relative;">
+            <span class="absolute top-2 left-2 tag"
+              style="background:#30D158;color:#fff;font-size:10px;padding:2px 8px;">FREE</span>
+            <div class="text-white font-sora font-bold text-sm">Onanism Openness - Academic Theme vs...</div>
+          </div>
+          <div class="p-3">
+            <div class="text-xs text-gray-400 mb-1">Oct 27 • 04:00 PM</div>
+            <div class="font-semibold text-xs text-navy mb-2">Onanism Openness - Academic Theme vs.</div>
+            <div class="flex gap-1 flex-wrap mb-2">
+              <span class="tag tag-teal" style="font-size:10px;padding:2px 8px;">Science Night 30</span>
+            </div>
+            <div class="text-xs text-gray-500">View Details</div>
+          </div>
+        </div>
+
+        <!-- Card 4 -->
+        <div class="event-card">
+          <div
+            style="background:#f5f0e8; min-height:160px; display:flex; align-items:flex-end; padding:16px; position:relative;">
+            <span class="absolute top-2 left-2 tag"
+              style="background:#00D4AA;color:#fff;font-size:10px;padding:2px 8px;">ADMISSION</span>
+            <div class="text-gray-700 font-sora font-bold text-sm">The Curator is a Masterpiece: Portfolio...</div>
+          </div>
+          <div class="p-3">
+            <div class="text-xs text-gray-400 mb-1">Latest Workshop</div>
+            <div class="font-semibold text-xs text-navy mb-2">The Curator is a Masterclass: Portfolio Design</div>
+            <div class="text-xs text-primary font-semibold">View Details</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Events grid row 2 -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#1a0a3e,#4a1a8e); min-height:160px; display:flex; align-items:flex-end; padding:16px; position:relative; overflow:hidden;">
+            <div
+              style="position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;font-size:64px;opacity:0.2;">
+              🎵</div>
+            <div class="text-white font-sora font-bold text-sm relative z-10">Synth & Soul: Undergound...</div>
+          </div>
+          <div class="p-3">
+            <div class="text-xs text-gray-400 mb-1">Oct 29 • 09:00 PM</div>
+            <div class="font-semibold text-xs text-navy">Synth & Soul: Underground...</div>
+          </div>
+        </div>
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#1a2e0a,#3e5e1a); min-height:160px; display:flex; align-items:flex-end; padding:16px;">
+            <div class="text-white font-sora font-bold text-sm">Future of Work: Industry Leaders Panel</div>
+          </div>
+          <div class="p-3">
+            <div class="text-xs text-gray-400 mb-1">Oct 30 • 02:00 PM</div>
+            <div class="font-semibold text-xs text-navy">Future of Work: Industry Leaders Panel</div>
+          </div>
+        </div>
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#e8f5e8,#d0f0d0); min-height:160px; display:flex; align-items:flex-end; padding:16px;">
+            <div class="text-gray-700 font-sora font-bold text-sm">Sunrise Flow: Mindful Movement & Meditation</div>
+          </div>
+          <div class="p-3">
+            <div class="text-xs text-gray-400 mb-1">Oct 31 • 06:30 AM</div>
+            <div class="font-semibold text-xs text-navy">Sunrise Flow: Mindful Movement</div>
+            <div class="flex gap-1 flex-wrap mt-1">
+              <span class="tag tag-teal" style="font-size:10px;padding:2px 8px;">45 attend</span>
+              <span class="tag tag-purple" style="font-size:10px;padding:2px 8px;">Free</span>
+            </div>
+          </div>
+        </div>
+        <div class="event-card">
+          <div
+            style="background:linear-gradient(135deg,#e8e0d0,#d0c8b0); min-height:160px; display:flex; align-items:flex-end; padding:16px;">
+            <div class="text-gray-700 font-sora font-bold text-sm">Résumé Reboot: Elevate Your Career...</div>
+          </div>
+          <div class="p-3">
+            <div class="text-xs text-gray-400 mb-1">Oct 31 • 03:00 PM</div>
+            <div class="font-semibold text-xs text-navy">Résumé Reboot: Elevate Your Career</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex justify-center mb-8">
+        <button class="btn-outline">Load More Experiences</button>
+      </div>
+    </section>
+
+    <footer style="background:#F7F7FF; border-top:1px solid #f0eeff;" class="py-10">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-md bg-primary flex items-center justify-center"><svg width="12" height="12"
+              viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" />
+              <rect x="9" y="2" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+              <rect x="2" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.6" />
+              <rect x="9" y="9" width="5" height="5" rx="1.5" fill="white" opacity="0.3" />
+            </svg></div>
+          <span class="font-sora font-bold text-sm text-navy">CAMPUS CONNECTER</span>
+        </div>
+        <div class="flex gap-6">
+          <span class="footer-link">Terms of Service</span>
+          <span class="footer-link">Privacy Policy</span>
+          <span class="footer-link" onclick="navigateTo('contact')">Contact Support</span>
+        </div>
+        <div class="flex gap-3">
+          <div
+            class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 cursor-pointer hover:border-primary hover:text-primary transition-all">
+            🔗</div>
+          <div
+            class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 cursor-pointer hover:border-primary hover:text-primary transition-all">
+            🐦</div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== ORGANIZERS PAGE ==================== -->
+  <div class="page" id="page-organizers">
+    <!-- Hero -->
+    <section class="max-w-7xl mx-auto px-6 py-20">
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+        <div>
+          <div class="tag tag-purple mb-5">Premium Suite</div>
+          <h1 class="section-heading text-5xl text-navy mb-6 leading-tight">
+            The Organized <span class="gradient-text">Pulse</span> of Campus.
+          </h1>
+          <p class="text-gray-500 text-base leading-relaxed mb-8">The ultimate toolkit for student leaders. We've
+            automated the logistics so you can focus on building the community your campus deserves.</p>
+          <div class="flex items-center gap-4 flex-wrap mb-8">
+            <button class="btn-primary" onclick="navigateTo('signup')">Get Started as Organizer</button>
+            <button class="btn-ghost flex items-center gap-2">Watch the Demo →</button>
+          </div>
+          <div class="flex items-center gap-6">
+            <div class="stat-badge" style="background:#EEE9FF;">
+              <div class="text-primary text-xs font-semibold">Live Updates</div>
+              <div class="font-sora font-bold text-navy text-xl">428 RSVPs</div>
+              <div class="text-gray-500 text-xs">This weekend</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Dashboard mockup -->
+        <div style="background:#0f0f23; border-radius:20px; padding:24px;">
+          <div class="flex items-center justify-between mb-4">
+            <div class="text-white text-sm font-semibold">Datastorming battle is work</div>
+            <div class="flex gap-1">
+              <div class="w-2 h-2 rounded-full bg-red-400"></div>
+              <div class="w-2 h-2 rounded-full bg-yellow-400"></div>
+              <div class="w-2 h-2 rounded-full bg-green-400"></div>
+            </div>
+          </div>
+          <!-- Chart simulation -->
+          <div style="height:140px; display:flex; align-items:flex-end; gap:4px; margin-bottom:16px;">
+            <div style="flex:1; background:rgba(107,78,255,0.4); border-radius:3px 3px 0 0; height:60%;"></div>
+            <div style="flex:1; background:rgba(107,78,255,0.4); border-radius:3px 3px 0 0; height:80%;"></div>
+            <div style="flex:1; background:#6B4EFF; border-radius:3px 3px 0 0; height:100%;"></div>
+            <div style="flex:1; background:rgba(107,78,255,0.4); border-radius:3px 3px 0 0; height:70%;"></div>
+            <div style="flex:1; background:rgba(107,78,255,0.4); border-radius:3px 3px 0 0; height:50%;"></div>
+            <div style="flex:1; background:rgba(0,212,170,0.6); border-radius:3px 3px 0 0; height:85%;"></div>
+            <div style="flex:1; background:rgba(0,212,170,0.4); border-radius:3px 3px 0 0; height:65%;"></div>
+          </div>
+          <!-- Line chart simulation -->
+          <svg viewBox="0 0 200 60" xmlns="http://www.w3.org/2000/svg" style="width:100%;height:60px;">
+            <polyline points="0,50 30,35 60,40 90,20 120,30 150,15 200,25" fill="none" stroke="#6B4EFF"
+              stroke-width="2" />
+            <polyline points="0,50 30,35 60,40 90,20 120,30 150,15 200,25" fill="url(#grad)" opacity="0.15" />
+            <defs>
+              <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#6B4EFF" />
+                <stop offset="100%" stop-color="transparent" />
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section style="background:#F7F7FF;" class="py-20">
+      <div class="max-w-7xl mx-auto px-6">
+        <h2 class="section-heading text-3xl text-navy text-center mb-4">Command Your Campus Presence</h2>
+        <p class="text-gray-500 text-center mb-12">Setting you up with an unstoppable foundation for every campus
+          organization you run.</p>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="org-feature bg-white" style="border-radius:16px;padding:28px;">
+            <div class="icon-circle icon-circle-purple mb-4">🚀</div>
+            <h3 class="font-sora font-bold text-lg text-navy mb-2">Effortless Creation</h3>
+            <p class="text-gray-500 text-sm mb-4">Launch events in under 60 seconds with our smart templates, recurring
+              series, recurring scheduling and brand-safe visibility.</p>
+            <div class="flex gap-2">
+              <button class="btn-outline text-sm py-2 px-4">Event Creator</button>
+              <button class="btn-ghost text-sm">Quick Setup</button>
+            </div>
+          </div>
+
+          <div class="org-feature"
+            style="background:linear-gradient(135deg,#0f0f23,#1a1a3e);border-radius:16px;padding:28px;">
+            <div class="icon-circle mb-4" style="background:rgba(107,78,255,0.2);">💰</div>
+            <h3 class="font-sora font-bold text-lg text-white mb-2">Budget Mastery</h3>
+            <p class="text-gray-400 text-sm mb-4">Track spending, manage your campus budget, review budget in real time
+              with smart budgeting analytics for administrators.</p>
+            <div class="progress-bar">
+              <div class="progress-fill" style="width:72%;"></div>
+            </div>
+            <div class="flex justify-between mt-2 text-xs text-gray-400">
+              <span>Budget Used: 72%</span>
+              <span>$2,880 / $4,000</span>
+            </div>
+          </div>
+
+          <div class="org-feature bg-white" style="border-radius:16px;padding:28px;">
+            <div class="icon-circle icon-circle-teal mb-4">📊</div>
+            <h3 class="font-sora font-bold text-lg text-navy mb-2">Real-time Analytics</h3>
+            <p class="text-gray-500 text-sm">Watch your event grow. Track engagement in real time, improve
+              communications, and see what has made the most impact so far.</p>
+            <div class="flex gap-2 mt-4">
+              <div class="w-full h-2 bg-purple-100 rounded-full overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width:65%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="org-feature bg-white" style="border-radius:16px;padding:28px;">
+            <div class="flex items-start justify-between mb-4">
+              <div>
+                <div class="icon-circle icon-circle-blue mb-3">🔗</div>
+                <h3 class="font-sora font-bold text-lg text-navy mb-2">Unified Campus Pulse</h3>
+                <p class="text-gray-500 text-sm">Direct integration with university calendar systems. Go from event idea
+                  to fully synced in as many one click.</p>
+              </div>
+              <div class="flex flex-col gap-2">
+                <div class="w-10 h-10 rounded-xl bg-purple-100 flex items-center justify-center text-lg">👁️</div>
+                <div class="w-10 h-10 rounded-xl bg-teal-100 flex items-center justify-center text-lg">⭐</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section class="max-w-7xl mx-auto px-6 py-16">
+      <h2 class="section-heading text-3xl text-navy text-center mb-12">Trusted by Campus Leaders</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-16">
+        <div class="testimonial-card">
+          <p class="text-gray-600 text-sm leading-relaxed mb-6">"The Academic Curator changed how the Computer Science
+            Society operates. We saw a 40% increase in workshop attendance because of the automated scheduling and
+            calendar integrations."</p>
+          <div class="flex items-center gap-3">
+            <div
+              class="w-10 h-10 rounded-full bg-primary flex items-center justify-center text-white font-bold text-sm">M
+            </div>
+            <div>
+              <div class="font-semibold text-sm text-navy">Michael Chen</div>
+              <div class="text-xs text-gray-500">Pres of Society</div>
+            </div>
+          </div>
+        </div>
+        <div class="testimonial-card">
+          <p class="text-gray-600 text-sm leading-relaxed mb-6">"Budget Mastery is a lifesaver. Being able to rapidly
+            report directly to our Student Union treasurer needs: the hours of manual work every week."</p>
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-full bg-accent flex items-center justify-center text-white font-bold text-sm">
+              S</div>
+            <div>
+              <div class="font-semibold text-sm text-navy">Sarah Jenkins</div>
+              <div class="text-xs text-gray-500">Vice Head of Accounts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CTA -->
+      <div class="cta-section p-16 text-center">
+        <h2 class="font-sora font-bold text-3xl text-white mb-3">Ready to curate your next big moment?</h2>
+        <p class="text-purple-200 mb-8">Join over 200+ campus organizations already scaling their impact with CAMPUS
+          CONNECTER.</p>
+        <button
+          class="border border-white text-white font-semibold px-8 py-3 rounded-lg hover:bg-white hover:text-primary transition-all"
+          onclick="navigateTo('signup')">Get Started as Organizer</button>
+      </div>
+    </section>
+
+    <footer style="background:#F7F7FF; border-top:1px solid #f0eeff;" class="py-10">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-md bg-primary flex items-center justify-center"><svg width="12" height="12"
+              viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" />
+            </svg></div>
+          <span class="font-sora font-bold text-sm text-navy">CAMPUS CONNECTER</span>
+        </div>
+        <div class="flex gap-6">
+          <span class="footer-link">Terms of Service</span>
+          <span class="footer-link">Privacy Policy</span>
+          <span class="footer-link" onclick="navigateTo('contact')">Contact Support</span>
+        </div>
+        <div class="flex gap-3">
+          <div class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center cursor-pointer">🔗
+          </div>
+          <div class="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center cursor-pointer">↗
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== CONTACT PAGE ==================== -->
+  <div class="page" id="page-contact">
+    <section class="max-w-7xl mx-auto px-6 py-20">
+      <div class="max-w-3xl mb-16">
+        <h1 class="section-heading text-5xl text-navy mb-4">
+          How can we help <span class="gradient-text">you</span> curate?
+        </h1>
+        <p class="text-gray-500 text-base">Whether you're organizing a giant symposium or a student workshop, our team
+          is here to help you make the most out of your platform.</p>
+      </div>
+
+      <!-- Support categories -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-16">
+        <div class="feature-card text-center" style="padding:20px;">
+          <div class="text-3xl mb-3">💬</div>
+          <div class="font-semibold text-sm text-navy mb-1">General Support</div>
+          <p class="text-xs text-gray-500">Questions about the platform and your campus profile.</p>
+        </div>
+        <div class="feature-card text-center" style="padding:20px;">
+          <div class="text-3xl mb-3">🤝</div>
+          <div class="font-semibold text-sm text-navy mb-1">Partnerships</div>
+          <p class="text-xs text-gray-500">Learn how partnerships can elevate your institution.</p>
+        </div>
+        <div class="feature-card text-center" style="padding:20px;">
+          <div class="text-3xl mb-3">⭐</div>
+          <div class="font-semibold text-sm text-navy mb-1">Feedback</div>
+          <p class="text-xs text-gray-500">Share your experience and ideas to improve the platform.</p>
+        </div>
+        <div class="feature-card text-center" style="padding:20px;">
+          <div class="text-3xl mb-3">🔧</div>
+          <div class="font-semibold text-sm text-navy mb-1">Technical Issues</div>
+          <p class="text-xs text-gray-500">Report bugs and get technical help fast.</p>
+        </div>
+      </div>
+
+      <!-- Contact form + direct contact -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-12">
+        <!-- Enquiry form -->
+        <div>
+          <h2 class="section-heading text-2xl text-navy mb-6">Send an Enquiry</h2>
+          <div class="flex flex-col gap-4">
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Full Name</label>
+                <input class="input-field" placeholder="Your Name" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Email Address</label>
+                <input class="input-field" type="email" placeholder="Email Address" />
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Enquiry Content</label>
+              <div class="relative">
+                <select class="select-field">
+                  <option>General Support</option>
+                  <option>Partnerships</option>
+                  <option>Technical Issues</option>
+                  <option>Feedback</option>
+                </select>
+                <svg class="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" width="14" height="14"
+                  viewBox="0 0 14 14" fill="none">
+                  <path d="M3 5l4 4 4-4" stroke="#aaa" stroke-width="1.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                </svg>
+              </div>
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Your Enquiry</label>
+              <textarea class="textarea-field" rows="5"
+                placeholder="Tell us how we can help you make it perfect..."></textarea>
+            </div>
+            <button class="btn-primary justify-center" style="justify-content:center;">Submit Enquiry</button>
+          </div>
+        </div>
+
+        <!-- Direct contact + map + FAQ -->
+        <div>
+          <h2 class="section-heading text-2xl text-navy mb-6">Direct Contact</h2>
+          <div class="flex flex-col gap-4 mb-8">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#EEE9FF;">✉️</div>
+              <span class="text-sm text-gray-600">kushagrpawansharma240@gmail.com</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#EEE9FF;">📍</div>
+              <span class="text-sm text-gray-600">Innovation Avenue, Suite 400<br />Campus Quarter Plaza</span>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg flex items-center justify-center" style="background:#EEE9FF;">📞</div>
+              <span class="text-sm text-gray-600">+91 9098303420</span>
+            </div>
+          </div>
+
+          <!-- Map placeholder -->
+          <div class="map-placeholder h-40 mb-8 flex flex-col items-center justify-center gap-2">
+            <div class="text-3xl">🗺️</div>
+            <div class="text-sm text-gray-500">Show on Google Maps</div>
+          </div>
+
+          <!-- Quick Solutions -->
+          <div>
+            <h3 class="font-sora font-bold text-base text-navy mb-4">Quick Solutions</h3>
+            <div>
+              <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-navy">How do I reset my account?</span>
+                  <span class="text-primary text-lg">+</span>
+                </div>
+              </div>
+              <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-navy">How can I find a new event to attend?</span>
+                  <span class="text-primary text-lg">+</span>
+                </div>
+              </div>
+              <div class="faq-item" onclick="toggleFaq(this)">
+                <div class="flex items-center justify-between">
+                  <span class="text-sm font-medium text-navy">Is my confirmation uploaded?</span>
+                  <span class="text-primary text-lg">+</span>
+                </div>
+              </div>
+              <a href="#" class="text-primary text-sm font-semibold mt-4 block">View All Help Topics →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer style="background:#F7F7FF; border-top:1px solid #f0eeff;" class="py-10">
+      <div class="max-w-7xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-2">
+          <div class="w-6 h-6 rounded-md bg-primary flex items-center justify-center"><svg width="12" height="12"
+              viewBox="0 0 16 16" fill="none">
+              <rect x="2" y="2" width="5" height="5" rx="1.5" fill="white" />
+            </svg></div>
+          <span class="font-sora font-bold text-sm text-navy">CAMPUS CONNECTER</span>
+        </div>
+        <p class="text-xs text-gray-500">© 2026 CAMPUS CONNECTER. The Organized Pulse.</p>
+        <div class="flex gap-6">
+          <span class="footer-link">Privacy Policy</span>
+          <span class="footer-link">Terms of Service</span>
+          <span class="footer-link">Campus Guidelines</span>
+          <span class="footer-link">Report</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== LOGIN PAGE ==================== -->
+  <div class="page" id="page-login"
+    style="background:#f5f5fa; min-height:100vh; display:none; align-items:center; justify-content:center; padding:40px 20px;">
+    <div
+      style="background:#fff; border-radius:24px; overflow:hidden; width:100%; max-width:900px; box-shadow: 0 20px 80px rgba(0,0,0,0.12); display:grid; grid-template-columns:1fr 1fr;">
+
+      <!-- Left panel -->
+      <div class="auth-left">
+        <div class="relative z-10">
+          <div class="flex items-center gap-2 mb-auto">
+            <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="2" width="5" height="5" rx="1.5" fill="#6B4EFF" />
+                <rect x="9" y="2" width="5" height="5" rx="1.5" fill="#6B4EFF" opacity="0.6" />
+              </svg>
+            </div>
+            <span class="font-sora font-bold text-white">CAMPUS CONNECTER</span>
+          </div>
+          <div class="mt-32">
+            <h2 class="font-sora font-bold text-2xl text-white mb-3 leading-tight">Orchestrate your campus experience.
+            </h2>
+            <p class="text-purple-200 text-sm">Join the community of event organizers and curators shaping the future of
+              campus culture.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="p-10 flex flex-col justify-center">
+        <h2 class="font-sora font-bold text-2xl text-navy mb-1">Sign In</h2>
+        <p class="text-gray-500 text-sm mb-8">Welcome back to the Academic Curator.</p>
+
+        <div class="flex flex-col gap-5">
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block uppercase tracking-wide">Email
+              Address</label>
+            <input class="input-field" type="email" placeholder="your@campus.edu" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-semibold text-gray-600 uppercase tracking-wide">Password</label>
+              <span class="text-primary text-xs cursor-pointer font-medium" onclick="navigateTo('forgot')">Forgot
+                password?</span>
+            </div>
+            <div class="relative">
+              <input class="input-field pr-10" type="password" placeholder="••••••••••" />
+              <span
+                style="position:absolute;right:12px;top:50%;transform:translateY(-50%);color:#aaa;cursor:pointer;font-size:16px;">👁</span>
+            </div>
+          </div>
+          <p class="text-xs text-gray-400">Stay signed in for 30 days</p>
+          <button class="btn-primary w-full justify-center" style="justify-content:center;padding:14px;">Sign In
+            →</button>
+        </div>
+
+        <div class="flex items-center gap-3 my-5">
+          <div class="flex-1 h-px bg-gray-100"></div>
+          <span class="text-xs text-gray-400">Or continue with</span>
+          <div class="flex-1 h-px bg-gray-100"></div>
+        </div>
+
+        <div class="flex gap-3">
+          <button class="social-btn flex-1 text-sm">
+            <svg width="18" height="18" viewBox="0 0 18 18">
+              <path
+                d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"
+                fill="#4285F4" />
+              <path
+                d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"
+                fill="#34A853" />
+              <path
+                d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
+                fill="#FBBC05" />
+              <path
+                d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"
+                fill="#EA4335" />
+            </svg>
+            Google
+          </button>
+          <button class="social-btn flex-1 text-sm">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="#0A66C2">
+              <path
+                d="M16.5 0h-15A1.5 1.5 0 0 0 0 1.5v15A1.5 1.5 0 0 0 1.5 18h15a1.5 1.5 0 0 0 1.5-1.5v-15A1.5 1.5 0 0 0 16.5 0zM5.5 15H3V7h2.5v8zM4.25 5.8a1.45 1.45 0 1 1 0-2.9 1.45 1.45 0 0 1 0 2.9zM15 15h-2.5v-4c0-.9-.7-1.5-1.5-1.5s-1.5.6-1.5 1.5v4H7V7h2.5v1.1c.5-.8 1.5-1.3 2.5-1.3C13.9 6.8 15 8 15 10.5V15z" />
+            </svg>
+            LinkedIn
+          </button>
+        </div>
+
+        <p class="text-center text-sm text-gray-500 mt-6">
+          Don't have an account? <span class="text-primary font-semibold cursor-pointer"
+            onclick="navigateTo('signup')">Register Now</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== SIGNUP PAGE ==================== -->
+  <div class="page" id="page-signup"
+    style="background:#f5f5fa; min-height:100vh; display:none; align-items:center; justify-content:center; padding:40px 20px;">
+    <div
+      style="background:#fff; border-radius:24px; overflow:hidden; width:100%; max-width:900px; box-shadow: 0 20px 80px rgba(0,0,0,0.12); display:grid; grid-template-columns:1fr 1fr;">
+
+      <!-- Left panel -->
+      <div class="auth-left">
+        <div class="relative z-10">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="2" width="5" height="5" rx="1.5" fill="#6B4EFF" />
+              </svg>
+            </div>
+            <span class="font-sora font-bold text-white">CAMPUS CONNECTER</span>
+          </div>
+          <div class="mt-16">
+            <h2 class="font-sora font-bold text-2xl text-white mb-3 leading-tight">Join the academic pulse.</h2>
+            <p class="text-purple-200 text-sm mb-8">You're one step closer to a seamless campus experience. Join The
+              Academic Curator.</p>
+            <div class="avatar-stack mb-3">
+              <div
+                style="background:#00D4AA;color:#fff;font-size:11px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.5);">
+                A</div>
+              <div
+                style="background:#FF6B6B;color:#fff;font-size:11px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.5);margin-left:-6px;">
+                B</div>
+              <div
+                style="background:#FFD60A;color:#333;font-size:11px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,0.5);margin-left:-6px;">
+                C</div>
+            </div>
+            <p class="text-purple-200 text-xs">Already joined: 12,000+ students this semester</p>
+            <div style="margin-top:16px;font-size:32px;letter-spacing:4px;color:rgba(255,255,255,0.4);">SAFEE WORK</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="p-10 flex flex-col justify-center">
+        <h2 class="font-sora font-bold text-2xl text-navy mb-1">Create Account</h2>
+        <p class="text-gray-500 text-sm mb-6">Start your account — it takes only a moment to begin.</p>
+
+        <!-- Role tabs -->
+        <div class="flex gap-3 mb-6 p-1 rounded-xl" style="background:#F7F7FF;">
+          <button
+            class="flex-1 py-2.5 rounded-lg text-sm font-semibold bg-white text-primary shadow-sm flex items-center justify-center gap-2 transition-all">
+            <span>👤</span> Student
+          </button>
+          <button
+            class="flex-1 py-2.5 rounded-lg text-sm font-semibold text-gray-500 hover:bg-white transition-all flex items-center justify-center gap-2">
+            <span>🏛️</span> Organizer
+          </button>
+        </div>
+
+        <div class="flex flex-col gap-4">
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Full Name</label>
+            <input class="input-field" placeholder="John Doe" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Student Email</label>
+            <input class="input-field" type="email" placeholder="student@university.edu" />
+          </div>
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block">Password</label>
+            <input class="input-field" type="password" placeholder="Minimum 8 chars, 1 Upper, 1 Number/Special Char" />
+          </div>
+          <div class="flex items-start gap-2">
+            <input type="checkbox" id="terms" class="mt-0.5 accent-primary" />
+            <label for="terms" class="text-xs text-gray-500">I agree to the <span
+                class="text-primary cursor-pointer">Terms of Service</span> and <span
+                class="text-primary cursor-pointer">Privacy Policy</span></label>
+          </div>
+          <button class="btn-primary w-full justify-center" style="justify-content:center;padding:14px;">Create
+            Account</button>
+        </div>
+
+        <div class="flex items-center gap-3 my-4">
+          <div class="flex-1 h-px bg-gray-100"></div>
+          <span class="text-xs text-gray-400">Or sign up with</span>
+          <div class="flex-1 h-px bg-gray-100"></div>
+        </div>
+
+        <div class="flex gap-3">
+          <button class="social-btn flex-1 text-sm">
+            <svg width="16" height="16" viewBox="0 0 18 18">
+              <path
+                d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.716v2.259h2.908c1.702-1.567 2.684-3.875 2.684-6.615z"
+                fill="#4285F4" />
+              <path
+                d="M9 18c2.43 0 4.467-.806 5.956-2.184l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332A8.997 8.997 0 0 0 9 18z"
+                fill="#34A853" />
+              <path
+                d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.17.282-1.71V4.958H.957A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.957 4.042l3.007-2.332z"
+                fill="#FBBC05" />
+              <path
+                d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0A8.997 8.997 0 0 0 .957 4.958L3.964 6.29C4.672 4.163 6.656 3.58 9 3.58z"
+                fill="#EA4335" />
+            </svg>
+            Google
+          </button>
+          <button class="social-btn flex-1 text-sm">
+            <svg width="16" height="16" viewBox="0 0 18 18" fill="#0A66C2">
+              <path
+                d="M16.5 0h-15A1.5 1.5 0 0 0 0 1.5v15A1.5 1.5 0 0 0 1.5 18h15a1.5 1.5 0 0 0 1.5-1.5v-15A1.5 1.5 0 0 0 16.5 0zM5.5 15H3V7h2.5v8zM4.25 5.8a1.45 1.45 0 1 1 0-2.9 1.45 1.45 0 0 1 0 2.9zM15 15h-2.5v-4c0-.9-.7-1.5-1.5-1.5s-1.5.6-1.5 1.5v4H7V7h2.5v1.1c.5-.8 1.5-1.3 2.5-1.3C13.9 6.8 15 8 15 10.5V15z" />
+            </svg>
+            LinkedIn
+          </button>
+        </div>
+
+        <p class="text-center text-sm text-gray-500 mt-4">
+          Already have an account? <span class="text-primary font-semibold cursor-pointer"
+            onclick="navigateTo('login')">Sign In</span>
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FORGOT PASSWORD PAGE ==================== -->
+  <div class="page" id="page-forgot"
+    style="background:#f5f5fa; min-height:100vh; display:none; align-items:center; justify-content:center; padding:40px 20px;">
+    <div
+      style="background:#fff; border-radius:24px; overflow:hidden; width:100%; max-width:900px; box-shadow: 0 20px 80px rgba(0,0,0,0.12); display:grid; grid-template-columns:1fr 1fr;">
+
+      <!-- Left panel -->
+      <div class="auth-left">
+        <div class="relative z-10">
+          <div class="flex items-center gap-2">
+            <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                <rect x="2" y="2" width="5" height="5" rx="1.5" fill="#6B4EFF" />
+              </svg>
+            </div>
+            <span class="font-sora font-bold text-white">The Curator</span>
+          </div>
+          <div class="mt-16">
+            <h2 class="font-sora font-bold text-2xl text-white mb-3 leading-tight">Secure your academic journey.</h2>
+            <p class="text-purple-200 text-sm">We protect your events, handle your records and keep your campus moments
+              safe. Regain access fast.</p>
+            <p class="text-purple-300 text-xs mt-6">Safe, secure, and simple recovery. We're here to help.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right panel -->
+      <div class="p-10 flex flex-col justify-center">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-6" style="background:#EEE9FF;">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <path d="M4 4l16 16M4 20L20 4" stroke="#6B4EFF" stroke-width="2" stroke-linecap="round" />
+            <circle cx="12" cy="12" r="9" stroke="#6B4EFF" stroke-width="2" />
+          </svg>
+        </div>
+        <h2 class="font-sora font-bold text-2xl text-navy mb-1">Reset Password</h2>
+        <p class="text-gray-500 text-sm mb-8">Enter the email tied to your account and we'll send you a link to reset
+          your password.</p>
+
+        <div class="flex flex-col gap-4">
+          <div>
+            <label class="text-xs font-semibold text-gray-600 mb-1.5 block uppercase tracking-wide">Campus Email
+              Address</label>
+            <input class="input-field" type="email" placeholder="your.email@university.edu" />
+          </div>
+          <button class="btn-primary w-full justify-center" style="justify-content:center;padding:14px;">Send Reset
+            Link</button>
+        </div>
+
+        <div class="mt-6 text-center">
+          <span class="text-primary text-sm font-semibold cursor-pointer flex items-center justify-center gap-1"
+            onclick="navigateTo('login')">
+            ← Back to Login
+          </span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NAVIGATION JS ==================== -->
+  <script>
+    function navigateTo(pageName) {
+      // Hide all pages
+      document.querySelectorAll('.page').forEach(p => {
+        p.classList.remove('active');
+        p.style.display = '';
+      });
+
+      const authPages = ['login', 'signup', 'forgot'];
+      const isAuth = authPages.includes(pageName);
+
+      // Show navbar only for non-auth pages
+      const navbar = document.getElementById('mainNavbar');
+      navbar.style.display = isAuth ? 'none' : '';
+
+      const target = document.getElementById('page-' + pageName);
+      if (target) {
+        if (isAuth) {
+          target.style.display = 'flex';
+        } else {
+          target.classList.add('active');
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      // Update nav active state
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      const linkMap = { events: 0, organizers: 1, communities: 2, about: 3 };
+      if (linkMap[pageName] !== undefined) {
+        const links = document.querySelectorAll('.nav-link');
+        links[linkMap[pageName]]?.classList.add('active');
+      }
+    }
+
+    function toggleFaq(el) {
+      const span = el.querySelector('span:last-child');
+      const isOpen = span.textContent === '−';
+      span.textContent = isOpen ? '+' : '−';
+    }
+
+    // Filter pills interactivity
+    document.querySelectorAll('.filter-pill').forEach(pill => {
+      pill.addEventListener('click', function () {
+        const group = this.closest('.flex');
+        group.querySelectorAll('.filter-pill').forEach(p => p.classList.remove('active', 'all'));
+        this.classList.add('active');
+      });
+    });
+
+    // Role tab toggle in signup
+    document.querySelectorAll('#page-signup button').forEach(btn => {
+      if (btn.closest('.rounded-xl')) {
+        btn.addEventListener('click', function () {
+          const parent = this.closest('.rounded-xl');
+          parent.querySelectorAll('button').forEach(b => {
+            b.classList.remove('bg-white', 'text-primary', 'shadow-sm');
+            b.classList.add('text-gray-500');
+          });
+          this.classList.add('bg-white', 'text-primary', 'shadow-sm');
+          this.classList.remove('text-gray-500');
+        });
+      }
+    });
+  </script>
+
+</body>
+
+</html>

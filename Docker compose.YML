@@ -1,0 +1,39 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: qr_ticket_api
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - MONGO_URI=mongodb://mongo:27017
+      - MONGO_DB_NAME=qr_ticket_db
+      - QR_BASE_URL=${QR_BASE_URL:-http://localhost:8000/tickets/verify}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:-http://localhost:3000}
+      - DEBUG=false
+    depends_on:
+      mongo:
+        condition: service_healthy
+    volumes:
+      - qr_static:/app/static/qrcodes
+    restart: unless-stopped
+
+  mongo:
+    image: mongo:7.0
+    container_name: qr_ticket_mongo
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+
+volumes:
+  mongo_data:
+  qr_static:

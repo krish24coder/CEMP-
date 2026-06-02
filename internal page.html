@@ -1,0 +1,2217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title> CAMPUS CONNECTER – Campus Event Platform</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet"/>
+
+<script>
+tailwind.config = {
+  theme: {
+    extend: {
+      fontFamily: { sora: ['Sora','sans-serif'], dm: ['DM Sans','sans-serif'] },
+      colors: {
+        primary: '#5B45E0', 'primary-dark': '#4533C8', 'primary-light': '#7B6FEE',
+        accent: '#00D4AA', 'accent-amber': '#F59E0B', 'accent-red': '#EF4444',
+        navy: '#0D0D1A', sidebar: '#F4F3FF', 'card-bg': '#FAFAFA',
+        'purple-soft': '#EDE9FF', 'teal-soft': '#E0F9F4',
+      }
+    }
+  }
+}
+</script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'DM Sans',sans-serif;background:#F0EFF8;color:#1a1a2e}
+.font-sora{font-family:'Sora',sans-serif}
+
+/* Page system */
+.screen{display:none}
+.screen.active{display:flex}
+
+/* Sidebar */
+.sidebar{width:200px;flex-shrink:0;background:#fff;border-right:1px solid #EDE9FF;display:flex;flex-direction:column;min-height:100vh;padding:20px 12px}
+.sidebar-logo{display:flex;align-items:center;gap:8px;margin-bottom:24px;padding:0 4px}
+.sidebar-nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;font-size:13px;font-weight:500;color:#555;cursor:pointer;transition:all .2s;margin-bottom:2px}
+.sidebar-nav-item:hover{background:#EDE9FF;color:#5B45E0}
+.sidebar-nav-item.active{background:#5B45E0;color:#fff}
+.sidebar-nav-item svg,.sidebar-nav-item span.icon{flex-shrink:0}
+
+/* Top navbar */
+.topbar{height:52px;background:#fff;border-bottom:1px solid #EDE9FF;display:flex;align-items:center;padding:0 20px;gap:16px;position:sticky;top:0;z-index:50}
+.topbar-logo{font-family:'Sora',sans-serif;font-weight:700;font-size:15px;color:#0D0D1A;cursor:pointer;white-space:nowrap}
+.topbar-logo span{display:block;font-size:11px;font-weight:400;color:#888}
+.topbar-nav{display:flex;align-items:center;gap:4px;flex:1;padding-left:24px}
+.topbar-nav-item{font-size:13px;font-weight:500;color:#666;padding:6px 12px;border-radius:6px;cursor:pointer;transition:all .2s}
+.topbar-nav-item:hover{color:#5B45E0}
+.topbar-nav-item.active{color:#5B45E0;border-bottom:2px solid #5B45E0;border-radius:0}
+.search-box{display:flex;align-items:center;gap:8px;background:#F4F3FF;border-radius:8px;padding:7px 12px;font-size:12px;color:#888;min-width:160px;cursor:text}
+.icon-btn{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#F4F3FF;cursor:pointer;color:#555;transition:all .2s}
+.icon-btn:hover{background:#EDE9FF;color:#5B45E0}
+
+/* Buttons */
+.btn-primary{background:#5B45E0;color:#fff;border:none;border-radius:8px;padding:9px 18px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s;font-family:'DM Sans',sans-serif}
+.btn-primary:hover{background:#4533C8;transform:translateY(-1px);box-shadow:0 4px 16px rgba(91,69,224,.3)}
+.btn-outline{background:#fff;color:#5B45E0;border:1.5px solid #5B45E0;border-radius:8px;padding:8px 18px;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .2s}
+.btn-outline:hover{background:#EDE9FF}
+.btn-ghost{background:transparent;color:#5B45E0;border:none;font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:4px;transition:opacity .2s}
+.btn-ghost:hover{opacity:.7}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-danger{background:#FEF2F2;color:#EF4444;border:1.5px solid #FECACA;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer}
+
+/* Cards */
+.card{background:#fff;border-radius:14px;padding:20px;border:1px solid #EDE9FF}
+.card-sm{background:#fff;border-radius:12px;padding:16px;border:1px solid #EDE9FF}
+
+/* Stat card */
+.stat-card{background:#fff;border-radius:14px;padding:18px 20px;border:1px solid #EDE9FF;transition:all .2s}
+.stat-card:hover{box-shadow:0 4px 20px rgba(91,69,224,.08);transform:translateY(-2px)}
+
+/* Badge / tag */
+.badge{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;letter-spacing:.02em}
+.badge-purple{background:#EDE9FF;color:#5B45E0}
+.badge-teal{background:#E0F9F4;color:#00B899}
+.badge-amber{background:#FEF3C7;color:#D97706}
+.badge-red{background:#FEF2F2;color:#EF4444}
+.badge-green{background:#DCFCE7;color:#16A34A}
+.badge-blue{background:#DBEAFE;color:#2563EB}
+.badge-dark{background:#1e1e3a;color:#fff}
+.badge-live{background:#EF4444;color:#fff}
+.badge-premium{background:#5B45E0;color:#fff}
+
+/* Progress bar */
+.progress{height:5px;background:#EDE9FF;border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px;transition:width .5s}
+.progress-purple{background:#5B45E0}
+.progress-teal{background:#00D4AA}
+.progress-red{background:#EF4444}
+.progress-amber{background:#F59E0B}
+
+/* Input */
+.input{width:100%;border:1.5px solid #E2E0F0;border-radius:8px;padding:10px 14px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;color:#1a1a2e;background:#fff}
+.input:focus{border-color:#5B45E0;box-shadow:0 0 0 3px rgba(91,69,224,.1)}
+.input::placeholder{color:#aaa}
+.label{font-size:11px;font-weight:700;color:#666;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;display:block}
+
+/* Event card */
+.event-card{background:#fff;border-radius:14px;overflow:hidden;border:1px solid #EDE9FF;transition:all .3s;cursor:pointer}
+.event-card:hover{box-shadow:0 8px 32px rgba(91,69,224,.12);transform:translateY(-3px)}
+.event-img{width:100%;height:140px;object-fit:cover;display:block}
+.event-img-placeholder{width:100%;height:140px;display:flex;align-items:center;justify-content:center;font-size:48px}
+
+/* Table */
+.table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{text-align:left;font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;padding:10px 14px;border-bottom:1px solid #EDE9FF}
+td{padding:12px 14px;font-size:13px;border-bottom:1px solid #F7F5FF;color:#333}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:#FAFBFF}
+
+/* Avatar */
+.avatar{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px;color:#fff;flex-shrink:0}
+.avatar-stack{display:flex}
+.avatar-stack .avatar{border:2px solid #fff;margin-left:-8px}
+.avatar-stack .avatar:first-child{margin-left:0}
+
+/* Notification item */
+.notif-item{padding:14px 16px;border-radius:12px;border:1px solid #EDE9FF;background:#fff;transition:all .2s;cursor:pointer}
+.notif-item:hover{border-color:#5B45E0;box-shadow:0 2px 12px rgba(91,69,224,.08)}
+
+/* Sidebar dark (admin) */
+.sidebar-dark{width:200px;flex-shrink:0;background:#1e1b4b;display:flex;flex-direction:column;min-height:100vh;padding:20px 12px}
+.sidebar-dark .sidebar-nav-item{color:#a5b4fc}
+.sidebar-dark .sidebar-nav-item:hover{background:rgba(255,255,255,.1);color:#fff}
+.sidebar-dark .sidebar-nav-item.active{background:#5B45E0;color:#fff}
+
+/* Stepper */
+.step-circle{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0;transition:all .3s}
+.step-circle.done{background:#5B45E0;color:#fff}
+.step-circle.active{background:#5B45E0;color:#fff;box-shadow:0 0 0 4px rgba(91,69,224,.2)}
+.step-circle.pending{background:#E2E0F0;color:#888}
+.step-line{flex:1;height:2px;background:#E2E0F0}
+.step-line.done{background:#5B45E0}
+
+/* QR code placeholder */
+.qr-placeholder{width:140px;height:140px;border:3px solid #0D0D1A;border-radius:12px;display:grid;grid-template-columns:repeat(7,1fr);gap:2px;padding:10px;background:#fff}
+.qr-cell{border-radius:1px;background:#0D0D1A}
+
+/* Hero banner */
+.hero-banner{border-radius:16px;overflow:hidden;background:linear-gradient(135deg,#0a0a1a 0%,#1a0a2e 40%,#0a1a2e 100%);padding:32px;min-height:200px;display:flex;flex-direction:column;justify-content:flex-end;position:relative}
+.hero-banner::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 200'%3E%3Cellipse cx='200' cy='100' rx='180' ry='80' fill='none' stroke='rgba(91,69,224,0.3)' stroke-width='1'/%3E%3Cellipse cx='200' cy='100' rx='140' ry='60' fill='none' stroke='rgba(0,212,170,0.2)' stroke-width='1'/%3E%3C/svg%3E") center/cover no-repeat;opacity:0.6}
+
+/* Fade animation */
+.screen{animation:fadeIn .25s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* SVG line chart */
+.chart-svg{width:100%;height:120px}
+
+/* Donut chart placeholder */
+.donut{width:120px;height:120px;border-radius:50%;background:conic-gradient(#5B45E0 0deg 240deg,#EDE9FF 240deg 360deg);display:flex;align-items:center;justify-content:center;position:relative}
+.donut::after{content:'';position:absolute;width:70px;height:70px;border-radius:50%;background:#fff}
+.donut-label{position:relative;z-index:1;text-align:center}
+
+/* Mobile bottom bar */
+.mobile-bar{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #EDE9FF;padding:8px 0;z-index:100}
+
+/* Scrollbar */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:#F4F3FF}
+::-webkit-scrollbar-thumb{background:#C4B8FF;border-radius:3px}
+
+/* Timeline */
+.timeline-item{display:flex;gap:12px;padding-bottom:20px;position:relative}
+.timeline-item::before{content:'';position:absolute;left:14px;top:28px;bottom:0;width:2px;background:#EDE9FF}
+.timeline-item:last-child::before{display:none}
+.timeline-dot{width:28px;height:28px;border-radius:50%;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:12px;z-index:1}
+.timeline-dot.done{background:#5B45E0;color:#fff}
+.timeline-dot.pending{background:#EDE9FF;color:#888}
+
+/* Chip filter */
+.chip{padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1.5px solid #E2E0F0;background:#fff;color:#666;cursor:pointer;transition:all .2s}
+.chip:hover,.chip.active{background:#5B45E0;color:#fff;border-color:#5B45E0}
+
+/* toggle */
+.toggle{position:relative;width:36px;height:20px;cursor:pointer}
+.toggle input{opacity:0;width:0;height:0}
+.toggle-slider{position:absolute;inset:0;background:#C4B8FF;border-radius:20px;transition:.3s}
+.toggle input:checked~.toggle-slider{background:#5B45E0}
+.toggle-slider::before{content:'';position:absolute;width:16px;height:16px;left:2px;bottom:2px;background:#fff;border-radius:50%;transition:.3s}
+.toggle input:checked~.toggle-slider::before{transform:translateX(16px)}
+
+/* Map placeholder */
+.map-ph{background:linear-gradient(135deg,#E8E6F8 0%,#D4D0F0 100%);border-radius:12px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;color:#888}
+
+/* Announcement alert */
+.alert-banner{border-radius:10px;padding:12px 16px;display:flex;align-items:center;gap:10px;font-size:13px}
+.alert-orange{background:#FFF7ED;border:1px solid #FED7AA;color:#92400E}
+
+/* Responsive */
+@media(max-width:900px){
+  .sidebar,.sidebar-dark{width:52px;padding:12px 6px}
+  .sidebar-logo span:last-child,.sidebar-nav-item span.label,.sidebar-dark .sidebar-logo span:last-child{display:none}
+  .sidebar-nav-item{justify-content:center;padding:10px}
+}
+@media(max-width:640px){
+  .sidebar,.sidebar-dark{display:none}
+  .mobile-bar{display:flex;justify-content:space-around}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================================================ -->
+<!-- SCREEN 1: Student Event Discovery Hub -->
+<!-- ============================================================ -->
+<div class="screen active" id="screen-discovery" style="min-height:100vh;background:#F4F3FF;">
+
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div style="width:34px;height:34px;border-radius:10px;background:#5B45E0;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><circle cx="9" cy="9" r="7" stroke="white" stroke-width="1.5"/><path d="M6 9h6M9 6v6" stroke="white" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </div>
+      <div>
+        <div class="font-sora" style="font-weight:700;font-size:12px;color:#0D0D1A;">Academic</div>
+        <div class="font-sora" style="font-weight:700;font-size:12px;color:#0D0D1A;">Curator</div>
+      </div>
+    </div>
+
+    <!-- User profile -->
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#EDE9FF;margin-bottom:16px;">
+      <div class="avatar" style="background:#5B45E0;width:28px;height:28px;font-size:11px;">AR</div>
+      <div><div style="font-size:12px;font-weight:600;color:#0D0D1A;">Alex Rivera</div><div style="font-size:10px;color:#888;">Event Organizer</div></div>
+    </div>
+
+    <div class="sidebar-nav-item" onclick="showScreen('screen-discovery')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="5" rx="1.5" fill="currentColor"/><rect x="9" y="2" width="5" height="5" rx="1.5" fill="currentColor" opacity=".5"/><rect x="2" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".5"/><rect x="9" y="9" width="5" height="5" rx="1.5" fill="currentColor" opacity=".3"/></svg>
+      <span class="label">Dashboard</span>
+    </div>
+    <div class="sidebar-nav-item active">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h12M2 12h8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="label">Event Feed</span>
+    </div>
+    <div class="sidebar-nav-item" onclick="showScreen('screen-analytics')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 14V8l4-3 4 2 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="label">Analytics</span>
+    </div>
+    <div class="sidebar-nav-item" onclick="showScreen('screen-create')">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v6M5 8h6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="label">Curator Studio</span>
+    </div>
+    <div class="sidebar-nav-item">
+      <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2a6 6 0 1 0 0 12A6 6 0 0 0 8 2zm0 0v2m0 8v2m-6-6h2m8 0h2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="label">Settings</span>
+    </div>
+
+    <div style="flex:1"></div>
+    <button class="btn-primary" style="width:100%;justify-content:center;font-size:12px;" onclick="showScreen('screen-create')">+ Create New Event</button>
+  </div>
+
+  <!-- Main content -->
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-logo">Academic Curator</div>
+      <div class="topbar-nav">
+        <span class="topbar-nav-item active">Discover</span>
+        <span class="topbar-nav-item" onclick="showScreen('screen-wallet')">My Events</span>
+        <span class="topbar-nav-item" onclick="showScreen('screen-analytics')">Analytics</span>
+        <span class="topbar-nav-item" onclick="showScreen('screen-create')">Create</span>
+      </div>
+      <div class="search-box">
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><circle cx="6" cy="6" r="4" stroke="#aaa" stroke-width="1.3"/><path d="M9.5 9.5l3 3" stroke="#aaa" stroke-width="1.3" stroke-linecap="round"/></svg>
+        Search events...
+      </div>
+      <div class="icon-btn" onclick="showScreen('screen-notifications')">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 0 1 5 5v2.5l1 1.5H2l1-1.5V7a5 5 0 0 1 5-5zm-1 10h2a1 1 0 0 1-2 0z" stroke="currentColor" stroke-width="1.3" fill="none"/></svg>
+      </div>
+      <div class="icon-btn">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="6" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M2 14c0-3.3 2.7-6 6-6s6 2.7 6 6" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </div>
+    </div>
+
+    <!-- Scrollable content -->
+    <div style="flex:1;overflow-y:auto;padding:20px;">
+
+      <!-- Hero banner -->
+      <div class="hero-banner mb-6" style="cursor:pointer;" onclick="showScreen('screen-event-detail')">
+        <div class="relative z-10">
+          <span class="badge" style="background:rgba(0,212,170,.2);color:#00D4AA;margin-bottom:12px;display:inline-flex;">⚡ Featured Spotlight</span>
+          <h1 class="font-sora" style="font-size:28px;font-weight:800;color:#fff;line-height:1.2;margin-bottom:10px;">Neon Genesis:<br/>Spring Gala 2024</h1>
+          <p style="color:rgba(255,255,255,.7);font-size:13px;max-width:340px;margin-bottom:18px;">The annual celebration of digital arts and electronic rhythm. Join 2,000+ students for a night of immersive installations and underground beats.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;">
+            <button class="btn-primary btn-sm">Secure Your Ticket →</button>
+            <button style="background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);color:#fff;border-radius:8px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer;backdrop-filter:blur(4px);">View Lineup</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming Events header -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+        <div>
+          <h2 class="font-sora" style="font-weight:700;font-size:18px;color:#0D0D1A;">Upcoming Events</h2>
+          <p style="font-size:12px;color:#888;margin-top:2px;">Handpicked experiences for the campus community.</p>
+        </div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <button class="chip active">All Feed</button>
+          <button class="chip">Music</button>
+          <button class="chip">Tech</button>
+          <button class="chip">Workshops</button>
+          <div class="icon-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 3h12M3 7h8M5 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+        </div>
+      </div>
+
+      <!-- Events row 1 -->
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:14px;">
+        <!-- Card 1 -->
+        <div class="event-card" onclick="showScreen('screen-event-detail')">
+          <div class="event-img-placeholder" style="background:linear-gradient(135deg,#0a1a3e,#1e3a6e);position:relative;">
+            <div style="position:absolute;top:8px;left:8px;display:flex;gap:4px;">
+              <span style="background:rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;">TECH HACKATHON</span>
+            </div>
+            <span style="font-size:36px;opacity:.4;">💻</span>
+            <div style="position:absolute;bottom:0;left:0;right:0;padding:8px;background:linear-gradient(transparent,rgba(0,0,0,.5));">
+              <div style="color:rgba(255,255,255,.6);font-size:11px;font-weight:700;letter-spacing:.1em;">SAFE WORK</div>
+            </div>
+            <span class="badge badge-teal" style="position:absolute;bottom:8px;right:8px;font-size:10px;">TECH</span>
+          </div>
+          <div style="padding:14px;">
+            <div style="display:flex;align-items:center;gap:4px;font-size:11px;color:#888;margin-bottom:4px;">
+              <span style="background:#EDE9FF;color:#5B45E0;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;">MAR 12</span>
+            </div>
+            <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;margin-bottom:4px;">Code&Cloud: Spring Hackathon 2024</h3>
+            <p style="font-size:11px;color:#888;display:flex;align-items:center;gap:4px;margin-bottom:12px;">📍 Innovation Hub, Wing B</p>
+            <button class="btn-outline btn-sm" style="width:100%;justify-content:center;font-size:12px;">View Details ›</button>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="event-card" onclick="showScreen('screen-event-detail')">
+          <div class="event-img-placeholder" style="background:linear-gradient(135deg,#0a2a1e,#1a4e3a);position:relative;">
+            <div style="position:absolute;top:8px;left:8px;"><span style="background:rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;">LEADERSHIP WORKSHOP</span></div>
+            <span style="font-size:36px;opacity:.4;">🎯</span>
+            <span class="badge" style="position:absolute;bottom:8px;right:8px;font-size:10px;background:#E0F9F4;color:#00B899;">WORKSHOPS</span>
+          </div>
+          <div style="padding:14px;">
+            <span style="background:#EDE9FF;color:#5B45E0;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;display:inline-block;margin-bottom:4px;">SEP 15</span>
+            <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;margin-bottom:4px;">Leadership & Empathy in Management</h3>
+            <p style="font-size:11px;color:#888;margin-bottom:12px;">📍 Main Auditorium, Room 302</p>
+            <button class="btn-outline btn-sm" style="width:100%;justify-content:center;font-size:12px;">View Details ›</button>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="event-card" onclick="showScreen('screen-event-detail')">
+          <div class="event-img-placeholder" style="background:linear-gradient(135deg,#1a0a2e,#3a1a5e);position:relative;">
+            <div style="position:absolute;top:8px;left:8px;"><span style="background:rgba(255,255,255,.15);color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:4px;">UNDERGROUND</span></div>
+            <span style="font-size:36px;opacity:.4;">🎸</span>
+            <span class="badge badge-dark" style="position:absolute;bottom:8px;right:8px;font-size:10px;">MUSIC</span>
+          </div>
+          <div style="padding:14px;">
+            <span style="background:#EDE9FF;color:#5B45E0;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700;display:inline-block;margin-bottom:4px;">MAR 20</span>
+            <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;margin-bottom:4px;">Underground Sessions: Acoustic Night</h3>
+            <p style="font-size:11px;color:#888;margin-bottom:12px;">📍 The Student Union Basement</p>
+            <button class="btn-outline btn-sm" style="width:100%;justify-content:center;font-size:12px;">View Details ›</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Events row 2 – mixed layout -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <!-- Community meetup wide card -->
+        <div class="event-card" style="display:flex;overflow:hidden;" onclick="showScreen('screen-event-detail')">
+          <div style="width:120px;flex-shrink:0;background:linear-gradient(135deg,#0a2e1a,#00b899);display:flex;align-items:flex-end;padding:12px;position:relative;">
+            <div style="color:rgba(255,255,255,.7);font-size:9px;font-weight:700;letter-spacing:.08em;">COMMUNITY MEETUP<br/>SECURE YOUR SAFE WORK</div>
+          </div>
+          <div style="flex:1;padding:14px;">
+            <span class="badge badge-teal" style="font-size:10px;margin-bottom:8px;display:inline-flex;">Community Impact</span>
+            <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;margin-bottom:4px;">Design Thinking: The Future of Campus Life</h3>
+            <p style="font-size:11px;color:#888;margin-bottom:10px;">A collaborative workshop aimed at redesigning shared spaces for better interactio...</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="avatar-stack">
+                <div class="avatar" style="background:#5B45E0;width:24px;height:24px;font-size:9px;">A</div>
+                <div class="avatar" style="background:#00D4AA;width:24px;height:24px;font-size:9px;">B</div>
+                <div class="avatar" style="background:#F59E0B;width:24px;height:24px;font-size:9px;">C</div>
+                <div class="avatar" style="background:#EF4444;width:24px;height:24px;font-size:9px;">+2</div>
+              </div>
+              <button class="btn-primary btn-sm">Join Group</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI card -->
+        <div class="event-card" onclick="showScreen('screen-event-detail')">
+          <div class="event-img-placeholder" style="background:linear-gradient(135deg,#1a0a2e,#2e1a5e);position:relative;height:120px;">
+            <span style="font-size:36px;opacity:.3;">🤖</span>
+            <span style="position:absolute;top:8px;right:8px;background:#EDE9FF;color:#5B45E0;padding:2px 8px;border-radius:4px;font-size:10px;font-weight:700;">MAR 22</span>
+          </div>
+          <div style="padding:14px;">
+            <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:4px;">AI & Ethics: Navigating the New Frontier</h3>
+            <p style="font-size:11px;color:#888;margin-bottom:10px;">📍 Philosophy Dept. Annex</p>
+            <button class="btn-outline btn-sm" style="width:100%;justify-content:center;font-size:12px;">View Details ›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 2: Analytics / Budget Dashboard -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-analytics" style="min-height:100vh;background:#F4F3FF;">
+
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div style="width:34px;height:34px;border-radius:10px;background:#5B45E0;display:flex;align-items:center;justify-content:center;flex-shrink:0">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="2" y="2" width="5" height="12" rx="1.5" fill="white"/><rect x="9" y="6" width="5" height="8" rx="1.5" fill="white" opacity=".7"/></svg>
+      </div>
+      <div><div class="font-sora" style="font-weight:700;font-size:12px;">Budget Planner</div><div style="font-size:10px;color:#888;">The Organizer Area</div></div>
+    </div>
+    <div class="sidebar-nav-item" onclick="showScreen('screen-discovery')"><span class="icon">📊</span><span class="label">Overview</span></div>
+    <div class="sidebar-nav-item"><span class="icon">💸</span><span class="label">Expenditure</span></div>
+    <div class="sidebar-nav-item active"><span class="icon">💰</span><span class="label">Revenue</span></div>
+    <div class="sidebar-nav-item"><span class="icon">🔮</span><span class="label">Forecasts</span></div>
+    <div class="sidebar-nav-item"><span class="icon">📄</span><span class="label">Reports</span></div>
+    <div style="flex:1"></div>
+    <div style="border-top:1px solid #EDE9FF;padding-top:12px;display:flex;flex-direction:column;gap:6px;">
+      <div class="sidebar-nav-item"><span class="icon">❓</span><span class="label">Help Center</span></div>
+      <div class="sidebar-nav-item" onclick="showScreen('screen-discovery')"><span class="icon">↩</span><span class="label">Log Out</span></div>
+    </div>
+    <button class="btn-primary" style="margin-top:12px;width:100%;justify-content:center;font-size:12px;" onclick="showScreen('screen-create')">+ New Expense</button>
+  </div>
+
+  <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-logo">Academic Curator</div>
+      <div class="topbar-nav">
+        <span class="topbar-nav-item" onclick="showScreen('screen-discovery')">Dashboard</span>
+        <span class="topbar-nav-item">Events</span>
+        <span class="topbar-nav-item">Budgeting</span>
+        <span class="topbar-nav-item active">Analytics</span>
+      </div>
+      <div class="icon-btn"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 2a5 5 0 0 1 5 5v2.5l1 1.5H2l1-1.5V7a5 5 0 0 1 5-5z" stroke="currentColor" stroke-width="1.3"/></svg></div>
+      <div class="icon-btn">⚙️</div>
+      <div class="avatar" style="background:#5B45E0;">AR</div>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:24px;">
+      <!-- Header -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:6px;">
+        <div>
+          <p style="font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;">Real-Time Overview</p>
+          <h1 class="font-sora" style="font-size:26px;font-weight:800;color:#0D0D1A;">Global Symposium 2024</h1>
+        </div>
+        <div style="display:flex;gap:10px;">
+          <button class="btn-outline btn-sm">✏️ Edit Event</button>
+          <button class="btn-primary btn-sm">↗ Export Reports</button>
+        </div>
+      </div>
+
+      <!-- Stat cards -->
+      <div style="display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:14px;margin-bottom:20px;margin-top:16px;">
+        <div class="stat-card">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <div style="width:32px;height:32px;border-radius:8px;background:#EDE9FF;display:flex;align-items:center;justify-content:center;">👤</div>
+            <span class="badge badge-teal" style="font-size:10px;">↑ +12% vs last hour</span>
+          </div>
+          <p style="font-size:11px;color:#888;margin-bottom:2px;">Total Registrations</p>
+          <div style="display:flex;align-items:baseline;gap:6px;">
+            <span class="font-sora" style="font-size:32px;font-weight:800;color:#0D0D1A;">1,482</span>
+            <span style="font-size:13px;color:#aaa;">/ 2,000</span>
+          </div>
+          <div class="progress" style="margin-top:8px;"><div class="progress-fill progress-purple" style="width:74%"></div></div>
+        </div>
+        <div class="stat-card">
+          <div style="width:32px;height:32px;border-radius:8px;background:#FEF3C7;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">🎫</div>
+          <p style="font-size:11px;color:#888;margin-bottom:2px;">Checked-in</p>
+          <div class="font-sora" style="font-size:28px;font-weight:800;color:#0D0D1A;">892</div>
+          <p style="font-size:11px;color:#888;margin-top:2px;">60% of total attendees</p>
+        </div>
+        <div class="stat-card">
+          <div style="width:32px;height:32px;border-radius:8px;background:#E0F9F4;display:flex;align-items:center;justify-content:center;margin-bottom:8px;">📡</div>
+          <p style="font-size:11px;color:#888;margin-bottom:2px;">Live Attendance</p>
+          <div class="font-sora" style="font-size:28px;font-weight:800;color:#0D0D1A;">645</div>
+          <p style="font-size:11px;color:#888;margin-top:2px;">Currently in sessions</p>
+        </div>
+      </div>
+
+      <!-- Chart + Budget flow -->
+      <div style="display:grid;grid-template-columns:1fr 280px;gap:14px;margin-bottom:20px;">
+        <!-- Line chart -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div>
+              <h3 style="font-weight:700;font-size:15px;color:#0D0D1A;">Engagement Trends</h3>
+              <p style="font-size:11px;color:#888;">Real-time interaction analytics per session</p>
+            </div>
+            <div style="display:flex;gap:4px;">
+              <button class="chip active" style="font-size:11px;padding:3px 10px;">1H</button>
+              <button class="chip" style="font-size:11px;padding:3px 10px;">24H</button>
+              <button class="chip" style="font-size:11px;padding:3px 10px;">7D</button>
+            </div>
+          </div>
+          <svg class="chart-svg" viewBox="0 0 380 100" style="height:130px;">
+            <defs><linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#5B45E0" stop-opacity="0.15"/><stop offset="100%" stop-color="#5B45E0" stop-opacity="0"/></linearGradient></defs>
+            <path d="M0 80 C30 80 40 65 70 60 C100 55 110 45 140 50 C170 55 180 75 210 70 C240 65 250 40 280 30 C310 20 340 35 380 20" fill="none" stroke="#5B45E0" stroke-width="2.5"/>
+            <path d="M0 80 C30 80 40 65 70 60 C100 55 110 45 140 50 C170 55 180 75 210 70 C240 65 250 40 280 30 C310 20 340 35 380 20 L380 100 L0 100Z" fill="url(#lg1)"/>
+            <circle cx="380" cy="20" r="5" fill="#5B45E0"/>
+          </svg>
+          <div style="display:flex;justify-content:space-between;margin-top:4px;">
+            <span style="font-size:10px;color:#bbb;">09:40 AM</span>
+            <span style="font-size:10px;color:#bbb;">10:30 AM</span>
+            <span style="font-size:10px;color:#bbb;">12:00 PM</span>
+            <span style="font-size:10px;color:#bbb;">02:30 PM</span>
+            <span style="font-size:10px;color:#bbb;">05:00 PM</span>
+          </div>
+        </div>
+
+        <!-- Budget flow -->
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:4px;">
+            <div>
+              <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;">Budget Flow</h3>
+              <p style="font-size:10px;color:#888;">Detailed cost breakdown</p>
+            </div>
+            <div style="text-align:right;">
+              <div style="font-size:10px;color:#888;text-transform:uppercase;">Remaining Balance</div>
+              <div class="font-sora" style="font-size:16px;font-weight:800;color:#00D4AA;">+$14,400</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+            <!-- Venue -->
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:12px;font-weight:600;">Venue & Logistics</span>
+                <span style="font-size:11px;color:#888;">$24,500 / $30K</span>
+              </div>
+              <div class="progress"><div class="progress-fill progress-amber" style="width:82%"></div></div>
+              <div style="display:flex;justify-content:space-between;margin-top:3px;">
+                <span class="badge badge-amber" style="font-size:9px;">Under Budget</span>
+                <span style="font-size:10px;color:#888;">82% Used</span>
+              </div>
+            </div>
+            <!-- Marketing -->
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:12px;font-weight:600;">Marketing</span>
+                <span style="font-size:11px;color:#888;">$12,100 / $15K</span>
+              </div>
+              <div class="progress"><div class="progress-fill progress-purple" style="width:81%"></div></div>
+              <div style="display:flex;justify-content:space-between;margin-top:3px;">
+                <span class="badge badge-green" style="font-size:9px;">On Track</span>
+                <span style="font-size:10px;color:#888;">81% Used</span>
+              </div>
+            </div>
+            <!-- Speakers -->
+            <div>
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px;">
+                <span style="font-size:12px;font-weight:600;">Speakers & VIPs</span>
+                <span style="font-size:11px;color:#888;">$8,500 / $5K</span>
+              </div>
+              <div class="progress"><div class="progress-fill progress-red" style="width:100%"></div></div>
+              <div style="display:flex;justify-content:space-between;margin-top:3px;">
+                <span class="badge badge-red" style="font-size:9px;">Over Budget 11%</span>
+                <span style="font-size:10px;color:#888;">Critical</span>
+              </div>
+            </div>
+            <!-- Budget alerts -->
+            <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:8px;padding:10px;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;">
+                <span>⚠️</span><span style="font-size:11px;font-weight:700;color:#92400E;">Budget Alerts</span>
+              </div>
+              <p style="font-size:11px;color:#92400E;">Catering final payment due tomorrow</p>
+              <button class="btn-ghost" style="font-size:11px;margin-top:4px;color:#92400E;">View 3 more alerts →</button>
+            </div>
+            <div style="border-top:1px solid #EDE9FF;padding-top:10px;display:flex;align-items:center;justify-content:space-between;">
+              <div>
+                <p style="font-size:11px;color:#888;">Total Expenditure</p>
+                <div class="font-sora" style="font-size:18px;font-weight:800;color:#0D0D1A;">$45,600</div>
+              </div>
+              <button style="width:28px;height:28px;border-radius:50%;background:#5B45E0;color:#fff;border:none;font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Registrations -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <h3 style="font-weight:700;font-size:15px;color:#0D0D1A;">Recent Registrations</h3>
+          <div style="display:flex;gap:10px;align-items:center;">
+            <div class="search-box" style="min-width:160px;">🔍 Search attendees...</div>
+            <div class="icon-btn"><svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M1 3h12M3 7h8M5 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Attendee</th><th>Ticket Type</th><th>Registration Date</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#5B45E0;">JD</div><div><div style="font-weight:600;font-size:13px;">Jordan Davies</div><div style="font-size:11px;color:#888;">sageuniversitiy.edu</div></div></div></td>
+                <td><span class="badge badge-premium">Premium Pass</span></td>
+                <td style="color:#888;font-size:12px;">Oct 24, 2023 • 10:24 AM</td>
+                <td><span style="color:#16A34A;font-weight:600;font-size:12px;">● Confirmed</span></td>
+                <td><button class="btn-ghost" style="font-size:12px;">View</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#F59E0B;">ML</div><div><div style="font-weight:600;font-size:13px;">Mia Lim</div><div style="font-size:11px;color:#888;">m.lim@globalresearch.org</div></div></div></td>
+                <td><span class="badge badge-blue">Standard</span></td>
+                <td style="color:#888;font-size:12px;">Oct 24, 2023 • 09:45 AM</td>
+                <td><span style="color:#F59E0B;font-weight:600;font-size:12px;">● Pending</span></td>
+                <td><button class="btn-ghost" style="font-size:12px;">View</button></td>
+              </tr>
+              <tr>
+                <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#00D4AA;">BK</div><div><div style="font-weight:600;font-size:13px;">Ben Kingston</div><div style="font-size:11px;color:#888;">bkingston.com</div></div></div></td>
+                <td><span class="badge badge-premium">Premium Pass</span></td>
+                <td style="color:#888;font-size:12px;">Oct 24, 2023 • 08:12 AM</td>
+                <td><span style="color:#16A34A;font-weight:600;font-size:12px;">● Confirmed</span></td>
+                <td><button class="btn-ghost" style="font-size:12px;">View</button></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 3: Event Creation Wizard – Budget Step -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-create" style="min-height:100vh;background:#F4F3FF;flex-direction:column;">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-logo" onclick="showScreen('screen-discovery')" style="cursor:pointer;">Academic Curator</div>
+    <div class="topbar-nav">
+      <span class="topbar-nav-item" onclick="showScreen('screen-discovery')">Discover</span>
+      <span class="topbar-nav-item" onclick="showScreen('screen-wallet')">My Events</span>
+      <span class="topbar-nav-item" onclick="showScreen('screen-analytics')">Analytics</span>
+      <span class="topbar-nav-item active">Create</span>
+    </div>
+    <div class="icon-btn">🔔</div>
+    <div class="icon-btn">⚙️</div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:32px;max-width:900px;margin:0 auto;width:100%;">
+    <!-- Header -->
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px;">
+      <h1 class="font-sora" style="font-size:24px;font-weight:800;color:#0D0D1A;">Create New Event</h1>
+      <button class="btn-ghost" style="color:#888;" onclick="showScreen('screen-discovery')">✕ Save & Exit</button>
+    </div>
+
+    <!-- Stepper -->
+    <div style="display:flex;align-items:center;margin-bottom:32px;">
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div class="step-circle done">✓</div>
+        <span style="font-size:10px;color:#888;">Details</span>
+      </div>
+      <div class="step-line done"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div class="step-circle done">✓</div>
+        <span style="font-size:10px;color:#888;">Media</span>
+      </div>
+      <div class="step-line done"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div class="step-circle done">✓</div>
+        <span style="font-size:10px;color:#888;">Tickets</span>
+      </div>
+      <div class="step-line"></div>
+      <div style="display:flex;flex-direction:column;align-items:center;gap:4px;">
+        <div class="step-circle active">4</div>
+        <span style="font-size:10px;color:#5B45E0;font-weight:600;">Budget</span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:220px 1fr;gap:20px;">
+      <!-- Financial Health card -->
+      <div class="card" style="height:fit-content;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:14px;">
+          <span style="font-size:13px;">📊</span>
+          <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;">Financial Health</h3>
+        </div>
+        <!-- Donut chart -->
+        <div style="display:flex;justify-content:center;margin-bottom:16px;">
+          <div style="position:relative;width:120px;height:120px;">
+            <svg viewBox="0 0 120 120" style="width:120px;height:120px;transform:rotate(-90deg);">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#EDE9FF" stroke-width="12"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#5B45E0" stroke-width="12" stroke-dasharray="188 125" stroke-linecap="round"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#EF4444" stroke-width="12" stroke-dasharray="0 0" stroke-dashoffset="-188"/>
+            </svg>
+            <div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">
+              <div style="font-size:9px;color:#888;text-transform:uppercase;letter-spacing:.04em;">Projected Margin</div>
+              <div class="font-sora" style="font-size:18px;font-weight:800;color:#0D0D1A;">$4,250</div>
+              <div class="badge badge-teal" style="font-size:9px;margin-top:2px;">+34%</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;border-top:1px solid #EDE9FF;padding-top:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:50%;background:#5B45E0;"></div><span style="font-size:12px;color:#555;">Revenue</span></div>
+            <span style="font-size:13px;font-weight:700;color:#0D0D1A;">$12,450</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <div style="display:flex;align-items:center;gap:6px;"><div style="width:8px;height:8px;border-radius:50%;background:#EF4444;"></div><span style="font-size:12px;color:#555;">Expenses</span></div>
+            <span style="font-size:13px;font-weight:700;color:#EF4444;">$8,200</span>
+          </div>
+        </div>
+        <p style="font-size:10px;color:#aaa;margin-top:12px;line-height:1.4;">Based on target attendance of 150 participants. Review ticket pricing to adjust margin.</p>
+      </div>
+
+      <!-- Right side -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <!-- Event Expenses -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div>
+              <h3 style="font-weight:700;font-size:15px;color:#0D0D1A;">Event Expenses</h3>
+              <p style="font-size:11px;color:#888;">Categorize and itemize costs for better tracking.</p>
+            </div>
+            <button class="btn-primary btn-sm">+ Add Item</button>
+          </div>
+
+          <!-- Venue section -->
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+              <span style="font-size:11px;color:#888;">📍</span>
+              <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;">Venue & Logistics</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#FAFAFA;border-radius:8px;border:1px solid #EDE9FF;">
+              <span style="font-size:13px;color:#333;">Main Hall Rental (3 Days)</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:13px;font-weight:600;color:#0D0D1A;">$ 4500</span>
+                <button style="width:28px;height:28px;border-radius:6px;border:1px solid #EDE9FF;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#888;">🗑</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Hospitality section -->
+          <div style="margin-bottom:12px;">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+              <span style="font-size:11px;color:#888;">🍽</span>
+              <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;">Hospitality</span>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#FAFAFA;border-radius:8px;border:1px solid #EDE9FF;">
+              <span style="font-size:13px;color:#333;">Catering Service - Breakfast & Lunch</span>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="font-size:13px;font-weight:600;color:#0D0D1A;">$ 2800</span>
+                <button style="width:28px;height:28px;border-radius:6px;border:1px solid #EDE9FF;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#888;">🗑</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick add -->
+          <div style="margin-bottom:0;">
+            <p style="font-size:11px;font-weight:600;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px;">Quick Add Expense</p>
+            <div style="display:flex;gap:8px;">
+              <select class="input" style="flex:0 0 140px;font-size:12px;"><option>Select Category</option><option>Venue</option><option>Catering</option><option>Marketing</option></select>
+              <input class="input" placeholder="Expense description..." style="flex:1;font-size:12px;"/>
+              <input class="input" placeholder="$ 0.00" style="flex:0 0 80px;font-size:12px;"/>
+              <button style="background:#EDE9FF;border:none;border-radius:8px;width:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#5B45E0;">📎</button>
+              <button style="background:#5B45E0;border:none;border-radius:8px;width:38px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:#fff;">✓</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue Projections -->
+        <div class="card">
+          <h3 style="font-weight:700;font-size:15px;color:#0D0D1A;margin-bottom:4px;">Revenue Projections</h3>
+          <p style="font-size:11px;color:#888;margin-bottom:16px;">Estimate income from ticket sales and institutional sponsorship.</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+            <div>
+              <div style="margin-bottom:12px;">
+                <label class="label">Institutional Funding</label>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span style="font-size:13px;color:#555;">$</span>
+                  <input class="input" value="5000" style="font-size:13px;"/>
+                </div>
+              </div>
+              <div>
+                <label class="label">Sponsorship Tier</label>
+                <select class="input" style="font-size:13px;"><option>Manual Entry</option><option>Bronze</option><option>Silver</option><option>Gold</option></select>
+              </div>
+            </div>
+            <div style="background:#EDE9FF;border-radius:12px;padding:16px;display:flex;flex-direction:column;justify-content:center;">
+              <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+                <span>🎫</span>
+                <span style="font-size:12px;font-weight:600;color:#5B45E0;">Ticket Revenue</span>
+              </div>
+              <p style="font-size:10px;color:#888;margin-bottom:12px;">Auto-calculated based on the Ticket Tier settings from Step 3.</p>
+              <div style="display:flex;align-items:baseline;gap:6px;">
+                <span style="font-size:11px;color:#888;">Est. Sales</span>
+                <span class="font-sora" style="font-size:22px;font-weight:800;color:#0D0D1A;">$7,450.00</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Navigation -->
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <button class="btn-ghost" onclick="showScreen('screen-discovery')">← Previous Step</button>
+          <button class="btn-primary" onclick="showScreen('screen-confirmation')">Review & Publish Event 🚀</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div style="text-align:center;padding:32px 0 0;border-top:1px solid #EDE9FF;margin-top:32px;">
+      <div class="font-sora" style="font-weight:700;color:#5B45E0;margin-bottom:6px;">✦ Academic Curator</div>
+      <p style="font-size:12px;color:#888;">Empowering campus leaders to build extraordinary experiences.</p>
+      <div style="display:flex;justify-content:center;gap:24px;margin-top:12px;">
+        <span style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;">Documentation</span>
+        <span style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;">Privacy</span>
+        <span style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.05em;cursor:pointer;">Help Center</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 4: Event Details & Registration -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-event-detail" style="min-height:100vh;background:#fff;flex-direction:column;">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-logo" onclick="showScreen('screen-discovery')" style="cursor:pointer;">Academic Curator</div>
+    <div class="topbar-nav">
+      <span class="topbar-nav-item active">Discover</span>
+      <span class="topbar-nav-item" onclick="showScreen('screen-wallet')">My Events</span>
+      <span class="topbar-nav-item" onclick="showScreen('screen-analytics')">Analytics</span>
+      <span class="topbar-nav-item" onclick="showScreen('screen-create')">Create</span>
+    </div>
+    <div class="icon-btn">🔔</div>
+    <div class="icon-btn">👤</div>
+  </div>
+
+  <!-- Change notification banner -->
+  <div style="background:#FFF7ED;border-bottom:1px solid #FED7AA;padding:10px 24px;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="font-size:14px;">🔔</span>
+      <div>
+        <span style="font-size:12px;font-weight:700;color:#92400E;">Event Update ✦</span>
+        <span style="font-size:12px;color:#92400E;margin-left:6px;">This event has been moved to <strong>Grand Hall, Block C</strong>. Please check your digital ticket for updated room details.</span>
+      </div>
+    </div>
+    <button style="background:none;border:none;color:#888;cursor:pointer;font-size:16px;">✕</button>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:28px 24px;max-width:900px;margin:0 auto;width:100%;">
+    <div style="display:grid;grid-template-columns:1fr 240px;gap:24px;align-items:start;">
+      <div>
+        <!-- Badge + title -->
+        <span class="badge badge-teal" style="margin-bottom:12px;display:inline-flex;">Upcoming Workshop</span>
+        <h1 class="font-sora" style="font-size:28px;font-weight:800;color:#0D0D1A;line-height:1.2;margin-bottom:6px;">Neuro–Linguistic<br/><span style="color:#5B45E0;">Interface Design 2024</span></h1>
+        <div style="display:flex;align-items:center;gap:16px;margin-bottom:20px;flex-wrap:wrap;">
+          <span style="font-size:12px;color:#888;display:flex;align-items:center;gap:4px;">📅 October 24, 2024</span>
+          <span style="font-size:12px;color:#888;display:flex;align-items:center;gap:4px;">🕒 09:00 AM – 04:00 PM</span>
+          <span style="font-size:12px;color:#888;display:flex;align-items:center;gap:4px;">📍 Grand Hall, North Campus</span>
+        </div>
+
+        <!-- Event image -->
+        <div style="background:linear-gradient(135deg,#0a0a2e,#0a1a3e,#1a0a3e);border-radius:16px;height:200px;display:flex;align-items:center;justify-content:center;margin-bottom:24px;overflow:hidden;position:relative;">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:.3;font-size:80px;">🧠</div>
+          <div style="position:absolute;bottom:0;left:0;right:0;padding:16px;background:linear-gradient(transparent,rgba(0,0,0,.6));">
+            <div style="color:rgba(255,255,255,.5);font-size:11px;letter-spacing:.06em;">SAFE FOR WORK</div>
+          </div>
+        </div>
+
+        <!-- About -->
+        <h2 style="font-weight:700;font-size:16px;color:#0D0D1A;margin-bottom:10px;">About the Event</h2>
+        <p style="font-size:13px;color:#555;line-height:1.7;margin-bottom:12px;">Dive into the future of human-computer interaction at the annual Neuro-Linguistic Interface Design workshop. This year, we're exploring how generative AI is reshaping the way we interact with academic data and research repositories.</p>
+        <p style="font-size:13px;color:#555;line-height:1.7;margin-bottom:16px;">Join world-renowned researchers and industry pioneers from leading tech firms as they demonstrate cutting-edge tools and methodologies for building empathetic, text-based interfaces that understand intent, context, and scholarly nuance.</p>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:24px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333;">
+            <span style="color:#5B45E0;font-size:16px;">✓</span> Hands-on prototype building with large language models.
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333;">
+            <span style="color:#5B45E0;font-size:16px;">✓</span> Networking lunch with industry leaders in UX and AI.
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#333;">
+            <span style="color:#5B45E0;font-size:16px;">✓</span> Access to exclusive research datasets for attendees.
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div class="map-ph" style="height:160px;margin-bottom:8px;">
+          <div style="font-size:40px;">📍</div>
+          <div style="font-size:13px;font-weight:600;color:#555;">Grand Hall, North Campus</div>
+          <div style="font-size:11px;color:#888;">1200 University Way, Building 48<br/>Seattle, WA 98105</div>
+        </div>
+        <button class="btn-ghost" style="font-size:12px;color:#5B45E0;">Open in Maps ↗</button>
+      </div>
+
+      <!-- Sidebar -->
+      <div style="display:flex;flex-direction:column;gap:14px;position:sticky;top:20px;">
+        <!-- Registration countdown -->
+        <div class="card">
+          <p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:6px;">Registration Ends In</p>
+          <div class="font-sora" style="font-size:22px;font-weight:800;color:#0D0D1A;margin-bottom:14px;">02d : 14h : 45m</div>
+          <button class="btn-primary" style="width:100%;justify-content:center;margin-bottom:8px;" onclick="showScreen('screen-wallet')">Register Now</button>
+          <p style="font-size:10px;color:#888;text-align:center;">Limited seats remaining: 14/80</p>
+        </div>
+
+        <!-- Organized by -->
+        <div class="card">
+          <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:12px;">Organized by</h3>
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div class="avatar" style="background:#5B45E0;width:36px;height:36px;">AR</div>
+            <div><div style="font-weight:600;font-size:13px;">Alex Rivera</div><div style="font-size:11px;color:#888;">Event Organizer</div></div>
+          </div>
+          <p style="font-size:11px;color:#888;margin-bottom:12px;">Expert in Graduate Studies and Academic Event Curation with over 10 years of campus engagement experience.</p>
+          <button class="btn-outline btn-sm" style="width:100%;justify-content:center;">Contact Organizer</button>
+        </div>
+
+        <!-- Who's attending -->
+        <div class="card">
+          <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:10px;">Who's attending?</h3>
+          <div class="avatar-stack" style="margin-bottom:8px;">
+            <div class="avatar" style="background:#5B45E0;width:28px;height:28px;font-size:10px;border:2px solid #fff;">A</div>
+            <div class="avatar" style="background:#00D4AA;width:28px;height:28px;font-size:10px;border:2px solid #fff;">B</div>
+            <div class="avatar" style="background:#F59E0B;width:28px;height:28px;font-size:10px;border:2px solid #fff;">C</div>
+            <div class="avatar" style="background:#EF4444;width:28px;height:28px;font-size:10px;border:2px solid #fff;margin-left:-8px;">+20</div>
+          </div>
+          <p style="font-size:11px;color:#888;">Mostly students from Computer Science and Linguistics departments.</p>
+          <div style="border-top:1px solid #EDE9FF;margin-top:12px;padding-top:12px;display:flex;flex-direction:column;gap:8px;">
+            <button class="btn-ghost" style="font-size:12px;justify-content:flex-start;">↗ Share Event</button>
+            <button class="btn-ghost" style="font-size:12px;justify-content:flex-start;">🔖 Save for later</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 5: Student Digital Wallet & Tickets -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-wallet" style="min-height:100vh;background:#F4F3FF;flex-direction:column;">
+  <div class="topbar">
+    <div class="topbar-logo" onclick="showScreen('screen-discovery')" style="cursor:pointer;">Academic Curator</div>
+    <div class="topbar-nav">
+      <span class="topbar-nav-item">Explore</span>
+      <span class="topbar-nav-item">Schedule</span>
+      <span class="topbar-nav-item active">Tickets</span>
+    </div>
+    <div class="icon-btn">🔔</div>
+    <div class="icon-btn"><div class="avatar" style="background:#5B45E0;width:28px;height:28px;font-size:10px;">AR</div></div>
+  </div>
+
+  <div style="display:flex;flex:1;min-width:0;">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div style="padding:0 4px;margin-bottom:16px;">
+        <div style="font-weight:700;font-size:12px;color:#0D0D1A;">Academic Curator</div>
+        <div style="font-size:10px;color:#888;">Student Wallet</div>
+      </div>
+      <div class="sidebar-nav-item"><span class="icon">💳</span><span class="label">My Wallet</span></div>
+      <div class="sidebar-nav-item"><span class="icon">🔍</span><span class="label">Discovery</span></div>
+      <div class="sidebar-nav-item active"><span class="icon">📅</span><span class="label">Event History</span></div>
+      <div class="sidebar-nav-item"><span class="icon">⚙️</span><span class="label">Settings</span></div>
+      <div style="flex:1"></div>
+      <button class="btn-primary" style="width:100%;justify-content:center;font-size:12px;">Add Funds</button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:24px;">
+      <h1 class="font-sora" style="font-size:22px;font-weight:800;color:#0D0D1A;margin-bottom:4px;">My Digital Wallet</h1>
+      <p style="font-size:12px;color:#888;margin-bottom:20px;">Your gateway to campus life. All your registered tickets and academic event history in one place.</p>
+
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+        <span style="font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#888;">Next Up</span>
+        <div class="search-box" style="min-width:160px;">🔍 Search your events...</div>
+      </div>
+
+      <!-- Featured ticket -->
+      <div class="card" style="display:grid;grid-template-columns:200px 1fr;gap:20px;margin-bottom:24px;cursor:pointer;" onclick="showScreen('screen-qr')">
+        <div style="background:linear-gradient(135deg,#1a0a2e,#0a1a2e);border-radius:12px;display:flex;align-items:flex-end;padding:14px;min-height:160px;position:relative;">
+          <div>
+            <span class="badge badge-teal" style="font-size:10px;margin-bottom:8px;display:inline-flex;">TRENDING NOW</span>
+            <div class="font-sora" style="font-size:14px;font-weight:700;color:#fff;">The Future of AI in Modern Ethics</div>
+          </div>
+        </div>
+        <div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;">
+            <div><p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;">Date & Time</p><p style="font-size:13px;font-weight:600;color:#0D0D1A;">Oct 24 • 14:00 PM</p></div>
+            <div><p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;">Location</p><p style="font-size:13px;font-weight:600;color:#0D0D1A;">Grand Hall, Block C</p></div>
+            <div><p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;">Seat</p><p style="font-size:13px;font-weight:600;color:#0D0D1A;">Row F, Seat 12</p></div>
+            <div><p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;">Ticket Type</p><p style="font-size:13px;font-weight:600;color:#5B45E0;">VIP Access</p></div>
+          </div>
+          <div style="display:flex;align-items:flex-start;gap:14px;">
+            <div style="background:#EDE9FF;border-radius:10px;padding:12px;display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;" onclick="showScreen('screen-qr')">
+              <div style="width:48px;height:48px;background:#0D0D1A;border-radius:6px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;">▦</div>
+              <div>
+                <p style="font-size:10px;font-weight:700;color:#0D0D1A;">Instant Check-in</p>
+                <p style="font-size:9px;color:#888;">Present this QR code at the entrance of Block C.</p>
+              </div>
+            </div>
+            <button class="btn-outline btn-sm" style="align-self:flex-end;">Add to Calendar</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upcoming events -->
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+        <h2 style="font-weight:700;font-size:15px;color:#0D0D1A;">Upcoming Events</h2>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <div class="icon-btn"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M1 3h12M3 7h8M5 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          <button class="btn-ghost" style="font-size:12px;">See All</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:24px;">
+        <div class="event-card">
+          <div class="event-img-placeholder" style="background:linear-gradient(135deg,#0a0a2e,#1a0a3e);height:100px;position:relative;">
+            <span style="font-size:28px;opacity:.3;">🚀</span>
+            <span class="badge badge-purple" style="position:absolute;top:6px;left:6px;font-size:9px;">ACADEMIC</span>
+          </div>
+          <div style="padding:10px;">
+            <h4 style="font-weight:700;font-size:12px;color:#0D0D1A;margin-bottom:4px;">Innovate: Startup Weekend</h4>
+            <p style="font-size:10px;color:#888;margin-bottom:6px;">📅 Nov 17, 09:00 AM</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="avatar-stack">
+                <div class="avatar" style="background:#5B45E0;width:20px;height:20px;font-size:8px;border:1.5px solid #fff;">A</div>
+                <div class="avatar" style="background:#00D4AA;width:20px;height:20px;font-size:8px;border:1.5px solid #fff;">+62</div>
+              </div>
+              <button class="btn-ghost" style="font-size:11px;">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="event-card">
+          <div class="event-img-placeholder" style="background:linear-gradient(135deg,#0a1a2e,#0a2e3e);height:100px;position:relative;">
+            <span style="font-size:28px;opacity:.3;">🌍</span>
+            <span class="badge badge-teal" style="position:absolute;top:6px;left:6px;font-size:9px;">SOCIAL</span>
+          </div>
+          <div style="padding:10px;">
+            <h4 style="font-weight:700;font-size:12px;color:#0D0D1A;margin-bottom:4px;">Autumn Music Festival</h4>
+            <p style="font-size:10px;color:#888;margin-bottom:6px;">📅 Nov 15, 18:30 PM</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="avatar-stack"><div class="avatar" style="background:#F59E0B;width:20px;height:20px;font-size:8px;border:1.5px solid #fff;">+348</div></div>
+              <button class="btn-ghost" style="font-size:11px;">›</button>
+            </div>
+          </div>
+        </div>
+        <div class="event-card">
+          <div class="event-img-placeholder" style="background:linear-gradient(135deg,#1a0a2e,#2e1a4e);height:100px;position:relative;">
+            <span style="font-size:28px;opacity:.3;">🍜</span>
+            <span class="badge badge-amber" style="position:absolute;top:6px;left:6px;font-size:9px;">WORKSHOP</span>
+          </div>
+          <div style="padding:10px;">
+            <h4 style="font-weight:700;font-size:12px;color:#0D0D1A;margin-bottom:4px;">Global Cuisines Night</h4>
+            <p style="font-size:10px;color:#888;margin-bottom:6px;">📅 Nov 18, 18:00 PM</p>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div class="avatar-stack"><div class="avatar" style="background:#EF4444;width:20px;height:20px;font-size:8px;border:1.5px solid #fff;">+6</div></div>
+              <button class="btn-ghost" style="font-size:11px;">›</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Event History -->
+      <h2 style="font-weight:700;font-size:15px;color:#0D0D1A;margin-bottom:12px;">Event History</h2>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <div class="card" style="display:flex;align-items:center;gap:14px;padding:14px;">
+          <div style="width:40px;height:40px;border-radius:10px;background:#EDE9FF;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🎓</div>
+          <div style="flex:1;"><div style="font-weight:600;font-size:13px;color:#0D0D1A;">Fall Semester Orientation</div><div style="font-size:11px;color:#888;">Attended on Sept 06, 2023</div></div>
+          <span class="badge badge-teal" style="font-size:10px;">Certificate Ready</span>
+        </div>
+        <div class="card" style="display:flex;align-items:center;gap:14px;padding:14px;">
+          <div style="width:40px;height:40px;border-radius:10px;background:#EDE9FF;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">🎤</div>
+          <div style="flex:1;"><div style="font-weight:600;font-size:13px;color:#0D0D1A;">Dean's Debate Series #1</div><div style="font-size:11px;color:#888;">Attended on Oct 02, 2023</div></div>
+          <span class="badge badge-green" style="font-size:10px;">Completed</span>
+        </div>
+        <div class="card" style="display:flex;align-items:center;gap:14px;padding:14px;">
+          <div style="width:40px;height:40px;border-radius:10px;background:#EDE9FF;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;">💻</div>
+          <div style="flex:1;"><div style="font-weight:600;font-size:13px;color:#0D0D1A;">Career Fair: Tech & Design</div><div style="font-size:11px;color:#888;">Attended on Oct 10, 2023</div></div>
+          <span class="badge badge-green" style="font-size:10px;">Completed</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 6: Mobile QR Ticket / Web Digital Wallet -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-qr" style="min-height:100vh; background:#F4F3FF; font-family: 'Inter', sans-serif; padding:0;">
+    <div style="width:100%; max-width:1000px; background:#fff; min-height:100vh; display:flex; flex-direction:column; margin:0 auto; box-shadow: 0 0 40px rgba(0,0,0,0.05);">
+        
+        <div style="display:flex; align-items:center; justify-content:space-between; padding:16px 20px; border-bottom:1px solid #EDE9FF;">
+            <button class="btn-ghost" style="font-size:14px; cursor:pointer;" onclick="showScreen('screen-wallet')">← Back</button>
+            <span style="font-weight:700; font-size:14px; color:#0D0D1A;">Digital Entry Pass</span>
+            <button class="btn-ghost" style="font-size:14px; cursor:pointer;">Share ↗</button>
+        </div>
+
+        <div style="flex:1; overflow-y:auto; padding:24px;">
+            <div style="display: flex; flex-wrap: wrap; gap: 32px; justify-content: center;">
+                
+                <div style="flex: 1; min-width: 320px; max-width: 400px;">
+                    <div style="filter: drop-shadow(0 10px 20px rgba(91, 69, 224, 0.2));">
+                        <div style="background:linear-gradient(135deg,#5B45E0,#7B6FEE); border-radius:20px 20px 0 0; padding:24px; color:#fff; position:relative;">
+                            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:16px;">
+                                <span style="background:rgba(255,255,255,.2); color:#fff; font-size:10px; padding:4px 12px; border-radius:20px; font-weight:600; letter-spacing:1px;">VIP ACCESS</span>
+                                <span style="font-size:11px; color:rgba(255,255,255,.8);">REF: #7128-4X</span>
+                            </div>
+                            <h2 style="font-size:22px; font-weight:800; line-height:1.2; margin-bottom:8px;">The Future of AI in Modern Ethics</h2>
+                            <p style="font-size:13px; color:rgba(255,255,255,.9);">📅 Oct 24, 2026 • 09:00 AM</p>
+                            
+                            <div style="position:absolute; bottom:-12px; left:-12px; width:24px; height:24px; background:#fff; border-radius:50%;"></div>
+                            <div style="position:absolute; bottom:-12px; right:-12px; width:24px; height:24px; background:#fff; border-radius:50%;"></div>
+                        </div>
+
+                        <div style="background:#fff; padding:0 24px;">
+                            <div style="border-top: 2px dashed #EDE9FF; height: 1px; width: 100%;"></div>
+                        </div>
+
+                        <div style="background:#fff; border-radius:0 0 20px 20px; padding:24px; text-align:center;">
+                            <div style="background:#F9F9FF; border:1px solid #EDE9FF; border-radius:16px; padding:20px; margin-bottom:20px;">
+                                <img src="QR.png.jpeg"
+                                     alt="PhonePe QR" 
+                                     style="width:100%; max-width:200px; border-radius:8px; margin-bottom:12px;">
+                                
+                                <p style="font-size:11px; color:#5B45E0; font-weight:700; letter-spacing:1px; margin:0;">SCAN AT ENTRANCE GATE C</p>
+                                <p style="font-size:10px; color:#999; margin-top:4px;">Validated via PhonePe Secure Systems</p>
+                            </div>
+
+                            <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px; text-align:left; border-top:1px solid #F0F0F0; padding-top:16px;">
+                                <div><p style="font-size:10px; color:#AAA; text-transform:uppercase;">Location</p><p style="font-size:13px; font-weight:600; color:#0D0D1A;">Grand Hall, C</p></div>
+                                <div><p style="font-size:10px; color:#AAA; text-transform:uppercase;">Seat</p><p style="font-size:13px; font-weight:600; color:#0D0D1A;">Row F, Seat 12</p></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top:24px; display:flex; flex-direction:column; gap:10px;">
+                        <button style="width:100%; background:#000; color:#fff; border:none; padding:14px; border-radius:12px; font-weight:600; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:8px;">
+                            <span style="font-size:18px;">🍎</span> Add to Apple Wallet
+                        </button>
+                        <button style="width:100%; background:#fff; color:#0D0D1A; border:1px solid #EDE9FF; padding:14px; border-radius:12px; font-weight:600; cursor:pointer;">📥 Download PDF</button>
+                    </div>
+                </div>
+
+                <div style="flex: 1; min-width: 300px; display: flex; flex-direction: column; gap: 20px;">
+                    <div style="background:#FAFAFF; border:1px solid #EDE9FF; border-radius:16px; padding:20px;">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:12px;">Event Guidelines</h3>
+                        <ul style="padding-left:18px; font-size:13px; color:#555; line-height:1.6; margin:0;">
+                            <li>Please arrive 15 minutes early.</li>
+                            <li>Carry a valid photo ID for verification.</li>
+                            <li>Digital QR must be bright for scanning.</li>
+                        </ul>
+                    </div>
+
+                    <div style="background:#5B45E0; border-radius:16px; padding:20px; color:#fff;">
+                        <h3 style="font-size:15px; font-weight:700; margin-bottom:8px;">Need Help?</h3>
+                        <p style="font-size:12px; color:rgba(255,255,255,0.8); margin-bottom:16px;">Issues with your entry? Contact our support team immediately.</p>
+                        <button style="width:100%; background:rgba(255,255,255,0.2); border:none; color:#fff; padding:10px; border-radius:8px; font-weight:600; cursor:pointer;">Contact Organizer</button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+<div style="display:flex;border-top:1px solid #EDE9FF;padding:8px 0;background:#fff;position:fixed;bottom:0;width:100%;max-width:900px;">
+    <button style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;color:#5B45E0;font-size:10px;">
+        <span style="font-size:18px;">📋</span>Feed
+    </button>
+    
+    <button onclick="window.location.href='External page.html'" style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;color:#888;font-size:10px;">
+        <span style="font-size:18px;">🎫</span>Tickets
+    </button>
+    
+    <button style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;color:#888;font-size:10px;">
+        <span style="font-size:18px;">🔍</span>Discover
+    </button>
+    <button style="flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:none;cursor:pointer;color:#888;font-size:10px;">
+        <span style="font-size:18px;">👤</span>Profile
+    </button>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 7: Notification Hub -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-notifications" style="min-height:100vh;background:#F4F3FF;flex-direction:column;">
+  <div class="topbar">
+    <div class="topbar-logo" onclick="showScreen('screen-discovery')" style="cursor:pointer;">Academic Curator</div>
+    <div class="topbar-nav">
+      <span class="topbar-nav-item">Events</span>
+      <span class="topbar-nav-item">Schedule</span>
+      <span class="topbar-nav-item">Venues</span>
+      <span class="topbar-nav-item active">Notifications</span>
+    </div>
+    <div class="search-box">🔍 Search curated pulse...</div>
+    <div class="icon-btn">🔔</div>
+    <div class="icon-btn"><div class="avatar" style="background:#5B45E0;width:28px;height:28px;font-size:10px;">AR</div></div>
+  </div>
+
+  <div style="display:flex;flex:1;min-width:0;">
+    <!-- Left sidebar -->
+    <div class="sidebar" style="width:180px;">
+      <div style="font-weight:700;font-size:12px;color:#0D0D1A;padding:0 4px;margin-bottom:16px;">The Hub<br/><span style="font-weight:400;color:#888;font-size:10px;">Your Overview</span></div>
+      <div class="sidebar-nav-item active"><span class="icon">🔔</span><span class="label">All Notifications</span></div>
+      <div class="sidebar-nav-item"><span class="icon">📅</span><span class="label">Event Updates</span></div>
+      <div class="sidebar-nav-item"><span class="icon">⏰</span><span class="label">Reminders</span></div>
+      <div class="sidebar-nav-item"><span class="icon">⚙️</span><span class="label">System</span></div>
+      <div style="flex:1"></div>
+      <button class="btn-outline" style="width:100%;justify-content:center;font-size:11px;padding:8px 10px;">Mark all read</button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:24px;">
+      <h1 class="font-sora" style="font-size:22px;font-weight:800;color:#0D0D1A;margin-bottom:4px;">Pulse Notifications</h1>
+      <p style="font-size:12px;color:#888;margin-bottom:16px;">Stay synchronized with every heartbeat of the campus. From venue pivots to early-bird reminders, your curated event stream is live.</p>
+
+      <!-- Filter chips -->
+      <div style="display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap;">
+        <button class="chip active">All Activity</button>
+        <button class="chip">Event Changes</button>
+        <button class="chip">Upcoming</button>
+        <button class="chip">System</button>
+      </div>
+
+      <!-- Notification grid -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+        <!-- Venue change -->
+        <div class="notif-item" style="border-left:3px solid #5B45E0;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span>📍</span>
+              <span style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;">Venue Change</span>
+            </div>
+            <span class="badge badge-red" style="font-size:9px;">Priority</span>
+          </div>
+          <h4 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:6px;">Annual Tech Symposium 2024</h4>
+          <p style="font-size:11px;color:#555;line-height:1.5;margin-bottom:8px;">Due to overwhelming registration numbers, the Keynote Address has been relocated.</p>
+          <div style="background:#EDE9FF;border-radius:6px;padding:8px;margin-bottom:8px;">
+            <p style="font-size:11px;color:#5B45E0;font-weight:600;">New Venue: Grand Hall (North Campus)</p>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:10px;color:#aaa;">4d 1h ago</span>
+            <button class="btn-ghost" style="font-size:11px;">View Map →</button>
+          </div>
+        </div>
+
+        <!-- Registration Closing -->
+        <div class="notif-item" style="border-left:3px solid #F59E0B;">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span>⏰</span>
+              <span style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;">Registration Closing</span>
+            </div>
+            <span class="badge badge-red" style="font-size:9px;">Closing Soon</span>
+          </div>
+          <h4 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:6px;">Registration Closing</h4>
+          <p style="font-size:11px;color:#555;line-height:1.5;">The early bird window for Bio-Commerce Workshop closes in 2 hours.</p>
+          <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:8px;">
+            <span style="font-size:10px;color:#aaa;">2h ago</span>
+          </div>
+        </div>
+
+        <!-- System update -->
+        <div class="notif-item">
+          <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;">
+            <span>⚙️</span>
+            <span style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;">System Update</span>
+          </div>
+          <h4 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:6px;">Curator Core V2.4 is Live</h4>
+          <p style="font-size:11px;color:#555;line-height:1.5;">Enhanced calendar synchronization and real-time Digest alerts are now active for all your curated events.</p>
+          <div style="display:flex;align-items:center;justify-content:flex-end;margin-top:8px;">
+            <button class="btn-ghost" style="font-size:11px;">Today</button>
+          </div>
+        </div>
+
+        <!-- Speaker update -->
+        <div class="notif-item">
+          <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span>🎤</span>
+              <span style="font-size:10px;font-weight:700;color:#888;text-transform:uppercase;">Speaker Update</span>
+            </div>
+            <span style="font-size:10px;color:#aaa;">3 hours ago</span>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <div style="width:48px;height:48px;border-radius:10px;background:linear-gradient(135deg,#5B45E0,#00D4AA);flex-shrink:0;"></div>
+            <div><h4 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:4px;">Creative Arts Gala</h4><p style="font-size:11px;color:#555;">New Guest Speaker Elena Rodriguez will lead the opening panel at Digital Aesthetics.</p><div style="display:flex;gap:6px;margin-top:6px;"><span class="badge badge-blue" style="font-size:9px;">Ella</span><span class="badge badge-teal" style="font-size:9px;">Read</span></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cancelled event -->
+      <div class="notif-item" style="margin-bottom:12px;border-left:3px solid #EF4444;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:36px;height:36px;border-radius:8px;background:#FEF2F2;display:flex;align-items:center;justify-content:center;">🎵</div>
+            <div>
+              <h4 style="font-weight:700;font-size:13px;color:#0D0D1A;">Evening Jazz Quartet</h4>
+              <p style="font-size:11px;color:#555;">Cancelled due to inclement weather conditions. Full refunds processed automatically.</p>
+            </div>
+          </div>
+          <div style="text-align:right;"><span class="badge badge-red" style="font-size:9px;">Cancelled</span><div style="font-size:10px;color:#aaa;margin-top:4px;">Today, 3:40</div></div>
+        </div>
+      </div>
+
+      <!-- Upcoming card -->
+      <div style="background:linear-gradient(135deg,#5B45E0,#7B6FEE);border-radius:14px;padding:20px;display:flex;align-items:center;justify-content:space-between;">
+        <div>
+          <span style="font-size:10px;color:rgba(255,255,255,.7);text-transform:uppercase;letter-spacing:.05em;">Upcoming Tomorrow</span>
+          <h4 class="font-sora" style="font-size:16px;font-weight:700;color:#fff;margin:4px 0;">Interdisciplinary Design Lab</h4>
+          <p style="font-size:11px;color:rgba(255,255,255,.7);">🕒 09:00 AM – 11:00 AM • Studio 4</p>
+          <button style="margin-top:12px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:6px;padding:6px 12px;font-size:11px;font-weight:600;cursor:pointer;">Add To Calendar</button>
+        </div>
+        <div style="font-size:48px;opacity:.3;">🎨</div>
+      </div>
+
+      <div style="text-align:center;padding:16px;color:#888;font-size:12px;">You're all caught up with the pulse 🎉</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 8: Admin Announcements Dashboard -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-admin" style="min-height:100vh;background:#F4F3FF;flex-direction:column;">
+  <div style="display:flex;flex:1;min-width:0;">
+    <!-- Dark sidebar -->
+    <div class="sidebar-dark">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:24px;padding:0 4px;">
+        <div style="width:30px;height:30px;border-radius:8px;background:#5B45E0;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><span style="color:#fff;font-size:14px;font-weight:700;">C</span></div>
+        <div class="font-sora" style="color:#fff;font-weight:700;font-size:13px;">Collage<br/><span style="font-size:10px;font-weight:400;color:#a5b4fc;">Admin Dashboard</span></div>
+      </div>
+      <div class="sidebar-nav-item active"><span>📢</span><span class="label">Announcements</span></div>
+      <div class="sidebar-nav-item" onclick="showScreen('screen-role-mgmt')"><span>👥</span><span class="label">Users</span></div>
+      <div class="sidebar-nav-item" onclick="showScreen('screen-discovery')"><span>📅</span><span class="label">Events</span></div>
+      <div class="sidebar-nav-item"><span>⚙️</span><span class="label">System Settings</span></div>
+      <div style="flex:1"></div>
+      <!-- Admin user -->
+      <div style="border-top:1px solid rgba(255,255,255,.1);padding-top:12px;display:flex;align-items:center;gap:8px;">
+        <div class="avatar" style="background:#5B45E0;">AM</div>
+        <div><div style="font-size:12px;font-weight:600;color:#fff;">Alex Morgan</div><div style="font-size:10px;color:#a5b4fc;">Lead Curator</div></div>
+      </div>
+      <button class="btn-primary" style="width:100%;justify-content:center;font-size:12px;margin-top:12px;" onclick="showScreen('screen-create')">+ Create Event</button>
+    </div>
+
+    <div style="flex:1;display:flex;flex-direction:column;min-width:0;">
+      <!-- Topbar -->
+      <div class="topbar">
+        <div style="flex:1;"><div class="search-box">🔍 Search announcements or users...</div></div>
+        <div class="icon-btn">🔔</div>
+        <div class="icon-btn">🔄</div>
+        <button class="btn-outline btn-sm">Profile</button>
+      </div>
+
+      <div style="flex:1;overflow-y:auto;padding:24px;display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start;">
+        <!-- Left: compose + analytics -->
+        <div>
+          <h1 class="font-sora" style="font-size:22px;font-weight:800;color:#0D0D1A;margin-bottom:4px;">Site-wide<br/><span class="font-sora" style="color:#5B45E0;">Announcements</span></h1>
+          <p style="font-size:12px;color:#888;margin-bottom:20px;">Orchestrate the flow of information across the Collage ecosystem. Ensure every student and organizer stays in the loop with precision.</p>
+
+          <!-- Compose card -->
+          <div class="card" style="margin-bottom:16px;">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+              <div style="width:32px;height:32px;border-radius:8px;background:#EDE9FF;display:flex;align-items:center;justify-content:center;">📝</div>
+              <div><div style="font-weight:700;font-size:13px;">New Announcement</div><div style="font-size:11px;color:#888;">Draft, schedule or broadcast instantly</div></div>
+            </div>
+            <div style="margin-bottom:10px;">
+              <label class="label">Title</label>
+              <input class="input" placeholder="e.g. Spring Semester Kickoff"/>
+            </div>
+            <div style="display:flex;gap:6px;margin-bottom:10px;">
+              <button style="width:28px;height:28px;border-radius:4px;border:1px solid #EDE9FF;background:#fff;font-weight:700;cursor:pointer;font-size:13px;">B</button>
+              <button style="width:28px;height:28px;border-radius:4px;border:1px solid #EDE9FF;background:#fff;cursor:pointer;font-style:italic;font-size:13px;">I</button>
+              <button style="width:28px;height:28px;border-radius:4px;border:1px solid #EDE9FF;background:#fff;cursor:pointer;font-size:13px;text-decoration:underline;">U</button>
+              <div style="width:1px;background:#EDE9FF;margin:0 4px;"></div>
+              <button style="width:28px;height:28px;border-radius:4px;border:1px solid #EDE9FF;background:#fff;cursor:pointer;font-size:13px;">≡</button>
+            </div>
+            <textarea class="input" rows="3" placeholder="Write your message here..." style="resize:vertical;margin-bottom:12px;"></textarea>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;">
+              <div>
+                <label class="label">Target Audience</label>
+                <select class="input" style="font-size:12px;"><option>All Users ↓</option><option>Students</option><option>Organizers</option></select>
+              </div>
+              <div>
+                <label class="label">Priority</label>
+                <select class="input" style="font-size:12px;"><option>Standard ↓</option><option>High</option><option>Critical</option></select>
+              </div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn-outline btn-sm">Save as Draft</button>
+              <button class="btn-primary btn-sm">Broadcast Now 📢</button>
+            </div>
+          </div>
+
+          <!-- Engagement analytics card -->
+          <div class="card" style="background:#0D0D1A;border-color:#0D0D1A;">
+            <h3 style="font-weight:700;font-size:13px;color:#fff;margin-bottom:12px;">Engagement Analytics</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+              <div><p style="font-size:10px;color:#888;">Total React</p><p class="font-sora" style="font-size:20px;font-weight:700;color:#fff;">–</p></div>
+              <div><p style="font-size:10px;color:#888;">+12%</p><p style="font-size:10px;color:#aaa;">Click-through this week</p></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: live announcements -->
+        <div>
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <h2 style="font-weight:700;font-size:15px;color:#0D0D1A;">Live Announcements</h2>
+            <div style="display:flex;gap:6px;">
+              <button class="chip active" style="font-size:11px;padding:3px 10px;">All</button>
+              <button class="chip" style="font-size:11px;padding:3px 10px;">Active</button>
+              <button class="chip" style="font-size:11px;padding:3px 10px;">Scheduled</button>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <!-- Announcement 1 -->
+            <div class="card">
+              <div style="display:flex;align-items:flex-start;gap:10px;">
+                <div style="width:36px;height:36px;border-radius:8px;background:#FEF2F2;display:flex;align-items:center;justify-content:center;flex-shrink:0;">⚠️</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span class="badge badge-red" style="font-size:9px;">Live</span>
+                    <span style="font-size:10px;color:#888;">Posted 20m ago</span>
+                  </div>
+                  <h4 style="font-weight:700;font-size:12px;color:#0D0D1A;margin-bottom:4px;">Emergency: Campus Server Maintenance</h4>
+                  <p style="font-size:11px;color:#555;line-height:1.5;margin-bottom:8px;">Targeted to all users • Scheduled for midnight. System-wide maintenance scheduled for midnight. Access to student portals will be restricted for approximately 45 minutes.</p>
+                  <div style="display:flex;gap:6px;"><button class="btn-ghost" style="font-size:11px;">Edit</button><span style="color:#EDE9FF;">|</span><button class="btn-ghost" style="font-size:11px;">Archive</button></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Announcement 2 -->
+            <div class="card">
+              <div style="display:flex;align-items:flex-start;gap:10px;">
+                <div style="width:36px;height:36px;border-radius:8px;background:#E0F9F4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">📢</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span class="badge badge-teal" style="font-size:9px;">Standard</span>
+                    <span style="font-size:10px;color:#888;">Posted 2h ago</span>
+                  </div>
+                  <h4 style="font-weight:700;font-size:12px;color:#0D0D1A;margin-bottom:4px;">Spring Festival Submissions Open</h4>
+                  <p style="font-size:11px;color:#555;line-height:1.5;margin-bottom:8px;">Targeted to Organizers • We are officially inviting all campus organizations to submit their event proposals for the upcoming Spring Festival. Early...</p>
+                  <div style="display:flex;gap:6px;"><button class="btn-ghost" style="font-size:11px;">Edit</button><span style="color:#EDE9FF;">|</span><button class="btn-ghost" style="font-size:11px;">Archive</button></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Announcement 3 -->
+            <div class="card">
+              <div style="display:flex;align-items:flex-start;gap:10px;">
+                <div style="width:36px;height:36px;border-radius:8px;background:#EDE9FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🔒</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="display:flex;align-items:center;gap:6px;margin-bottom:4px;">
+                    <span class="badge badge-blue" style="font-size:9px;">Scheduled</span>
+                  </div>
+                  <h4 style="font-weight:700;font-size:12px;color:#0D0D1A;margin-bottom:4px;">Updated Privacy Policy Reminder</h4>
+                  <p style="font-size:11px;color:#555;line-height:1.5;margin-bottom:8px;">A reminder for all students to review their data sharing preferences in the settings menu...</p>
+                  <div style="display:flex;gap:6px;"><button class="btn-ghost" style="font-size:11px;">Edit</button><span style="color:#EDE9FF;">|</span><button class="btn-danger btn-sm" style="font-size:10px;padding:3px 8px;">Delete</button></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats row at top-right inside sidebar area -->
+  <div style="position:fixed;top:60px;right:24px;display:flex;gap:12px;z-index:20;">
+    <div class="card card-sm" style="display:flex;align-items:center;gap:8px;">
+      <span style="font-size:18px;">📡</span>
+      <div><div style="font-size:10px;color:#888;">System-wide Pulse</div><div class="font-sora" style="font-weight:700;font-size:16px;">12.4k<span style="font-size:11px;color:#888;font-weight:400;margin-left:4px;">Active Users</span></div></div>
+    </div>
+    <div class="card card-sm" style="display:flex;align-items:center;gap:8px;">
+      <span style="font-size:18px;">📅</span>
+      <div><div style="font-size:10px;color:#888;"></div><div class="font-sora" style="font-weight:700;font-size:16px;">158<span style="font-size:11px;color:#888;font-weight:400;margin-left:4px;">Total Events</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 9: User Role Management -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-role-mgmt" style="min-height:100vh;background:#F4F3FF;flex-direction:column;">
+  <div class="topbar">
+    <div class="topbar-logo" style="font-size:13px;">Academic Curator<span style="display:block;font-size:10px;font-weight:400;">5:37 AM (Admin Account)</span></div>
+    <div style="flex:1;"><div class="search-box">🔍 Search users, roles, or permissions...</div></div>
+    <div class="icon-btn">🔔</div>
+    <div class="icon-btn">≡</div>
+    <button class="btn-outline btn-sm">Logout</button>
+  </div>
+
+  <div style="display:flex;flex:1;min-width:0;">
+    <div class="sidebar">
+      <div style="padding:0 4px;margin-bottom:16px;"><div style="font-weight:700;font-size:12px;color:#0D0D1A;">Admin Console</div></div>
+      <div class="sidebar-nav-item" onclick="showScreen('screen-analytics')"><span class="icon">📊</span><span class="label">Dashboard</span></div>
+      <div class="sidebar-nav-item active"><span class="icon">👥</span><span class="label">User Management</span></div>
+      <div class="sidebar-nav-item"><span class="icon">📋</span><span class="label">Role Templates</span></div>
+      <div class="sidebar-nav-item"><span class="icon">🔐</span><span class="label">Permissions</span></div>
+      <div class="sidebar-nav-item"><span class="icon">📝</span><span class="label">Audit Logs</span></div>
+      <div style="flex:1"></div>
+      <div style="border-top:1px solid #EDE9FF;padding-top:12px;display:flex;flex-direction:column;gap:6px;">
+        <div class="sidebar-nav-item"><span class="icon">⚙️</span><span class="label">Settings</span></div>
+        <div class="sidebar-nav-item"><span class="icon">❓</span><span class="label">Support</span></div>
+      </div>
+      <button class="btn-primary" style="margin-top:12px;width:100%;justify-content:center;font-size:12px;">Create New Role</button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:24px;display:grid;grid-template-columns:1fr 260px;gap:20px;align-items:start;">
+      <div>
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;">
+          <div>
+            <h1 class="font-sora" style="font-size:22px;font-weight:800;color:#0D0D1A;">User Role Management</h1>
+            <p style="font-size:12px;color:#888;margin-top:4px;">Configure user roles, manage member permissions, and monitor security audits for the Collage ecosystem.</p>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button class="btn-outline btn-sm">📋 Audit History</button>
+            <button class="btn-primary btn-sm" onclick="showScreen('screen-role-application')">+ Add New User</button>
+          </div>
+        </div>
+
+        <!-- Stat cards -->
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:20px;">
+          <div class="stat-card">
+            <p style="font-size:11px;color:#888;margin-bottom:4px;">System Admins</p>
+            <div class="font-sora" style="font-size:28px;font-weight:800;color:#0D0D1A;">12</div>
+            <span class="badge badge-red" style="font-size:10px;margin-top:4px;display:inline-flex;">+2 this week</span>
+          </div>
+          <div class="stat-card">
+            <p style="font-size:11px;color:#888;margin-bottom:4px;">Event Organizers</p>
+            <div class="font-sora" style="font-size:28px;font-weight:800;color:#0D0D1A;">148</div>
+            <span class="badge badge-green" style="font-size:10px;margin-top:4px;display:inline-flex;">+24 verified</span>
+          </div>
+          <div class="stat-card">
+            <p style="font-size:11px;color:#888;margin-bottom:4px;">Student Members</p>
+            <div class="font-sora" style="font-size:28px;font-weight:800;color:#0D0D1A;">2.4k</div>
+            <span class="badge badge-teal" style="font-size:10px;margin-top:4px;display:inline-flex;">80% active</span>
+          </div>
+        </div>
+
+        <!-- Active Personnel table -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;">Active Personnel</h3>
+            <div style="display:flex;gap:8px;">
+              <div class="icon-btn"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M1 3h12M3 7h8M5 11h4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+              <div class="icon-btn">⬇</div>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>User</th><th>Assigned Role</th><th>Status</th><th>Last Active</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#5B45E0;">MS</div><div><div style="font-weight:600;font-size:12px;">Marcus Sterling</div><div style="font-size:11px;color:#888;">ms@university.edu</div></div></div></td>
+                  <td><span class="badge badge-red" style="font-size:10px;">System Admin</span></td>
+                  <td><span style="color:#16A34A;font-weight:600;font-size:12px;">● Active</span></td>
+                  <td style="font-size:12px;color:#888;">7 hours ago</td>
+                </tr>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#F59E0B;">ER</div><div><div style="font-weight:600;font-size:12px;">Elena Rodriguez</div><div style="font-size:11px;color:#888;">er@university.edu</div></div></div></td>
+                  <td><span class="badge badge-amber" style="font-size:10px;">Organizer</span></td>
+                  <td><span style="color:#16A34A;font-weight:600;font-size:12px;">● Active</span></td>
+                  <td style="font-size:12px;color:#888;">2 hours ago</td>
+                </tr>
+                <tr>
+                  <td><div style="display:flex;align-items:center;gap:10px;"><div class="avatar" style="background:#00D4AA;">JW</div><div><div style="font-weight:600;font-size:12px;">Jordan Wu</div><div style="font-size:11px;color:#888;">jw@university.edu</div></div></div></td>
+                  <td><span class="badge badge-blue" style="font-size:10px;">Student</span></td>
+                  <td><span style="color:#D97706;font-weight:600;font-size:12px;">● Inactive</span></td>
+                  <td style="font-size:12px;color:#888;">3 days ago</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button class="btn-ghost" style="margin-top:12px;font-size:12px;">Load More Records →</button>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Role templates -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+            <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;">Role Templates</h3>
+            <button class="btn-ghost" style="font-size:11px;">View All</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="padding:12px;border-radius:10px;border:1.5px solid #EDE9FF;background:#FAFAFA;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-weight:700;font-size:12px;">Organizer</span>
+                <button class="btn-ghost" style="font-size:12px;">✏️</button>
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <span class="badge badge-purple" style="font-size:9px;">Create Events</span>
+                <span class="badge badge-teal" style="font-size:9px;">Manage Budget</span>
+                <span class="badge badge-amber" style="font-size:9px;">Analytics</span>
+              </div>
+            </div>
+            <div style="padding:12px;border-radius:10px;border:1.5px solid #EDE9FF;background:#FAFAFA;">
+              <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+                <span style="font-weight:700;font-size:12px;">Content Curator</span>
+                <button class="btn-ghost" style="font-size:12px;">✏️</button>
+              </div>
+              <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                <span class="badge badge-purple" style="font-size:9px;">Manage Posts</span>
+                <span class="badge badge-blue" style="font-size:9px;">Feature Events</span>
+              </div>
+            </div>
+          </div>
+          <button class="btn-outline btn-sm" style="width:100%;justify-content:center;margin-top:10px;font-size:11px;">+ Create Template</button>
+        </div>
+
+        <!-- Permission Controls -->
+        <div class="card">
+          <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:12px;">Permission Controls</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div><div style="font-size:12px;font-weight:600;">User Management</div><div style="font-size:10px;color:#888;">Edit user accounts and profiles</div></div>
+              <label class="toggle"><input type="checkbox" checked/><div class="toggle-slider"></div></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div><div style="font-size:12px;font-weight:600;">Site-wide Announcements</div><div style="font-size:10px;color:#888;">Push notifications to all students</div></div>
+              <label class="toggle"><input type="checkbox"/><div class="toggle-slider"></div></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div><div style="font-size:12px;font-weight:600;">System Settings</div></div>
+              <label class="toggle"><input type="checkbox" checked/><div class="toggle-slider"></div></label>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div><div style="font-size:12px;font-weight:600;">Audit Logging</div><div style="font-size:10px;color:#888;">Access detailed change logs</div></div>
+              <label class="toggle"><input type="checkbox" checked/><div class="toggle-slider"></div></label>
+            </div>
+          </div>
+          <button class="btn-primary" style="width:100%;justify-content:center;margin-top:14px;font-size:12px;">Save Global Configuration</button>
+        </div>
+
+        <!-- Quick Invite -->
+        <div style="background:linear-gradient(135deg,#EF4444,#f87171);border-radius:12px;padding:14px;">
+          <h3 style="font-weight:700;font-size:12px;color:#fff;margin-bottom:6px;">Quick Invite</h3>
+          <p style="font-size:10px;color:rgba(255,255,255,.8);margin-bottom:10px;">Send a bulk invite link to newly registered users to assign roles instantly.</p>
+          <div style="display:flex;gap:6px;">
+            <input class="input" placeholder="email@university.edu" style="font-size:11px;background:rgba(255,255,255,.9);"/>
+            <button style="background:#fff;border:none;border-radius:6px;padding:0 10px;cursor:pointer;color:#EF4444;font-weight:700;font-size:14px;">→</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom audit bar -->
+    <div style="position:fixed;bottom:0;left:0;right:0;background:#0D0D1A;padding:8px 24px;display:flex;align-items:center;gap:16px;z-index:50;">
+      <span class="badge badge-live" style="font-size:10px;">● Live Audit</span>
+      <div style="display:flex;gap:16px;">
+        <button class="btn-ghost" style="color:rgba(255,255,255,.7);font-size:11px;">Export CSV</button>
+        <button class="btn-ghost" style="color:rgba(255,255,255,.7);font-size:11px;">Role Analytics</button>
+        <button class="btn-ghost" style="color:rgba(255,255,255,.7);font-size:11px;">Report Permissions</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 10: Role Application Form (Step 2) -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-role-application" style="min-height:100vh;background:rgba(0,0,0,.4);align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:20px;width:100%;max-width:480px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.2);">
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid #EDE9FF;">
+      <div class="font-sora" style="font-weight:700;font-size:14px;color:#0D0D1A;">Academic Curator</div>
+      <button class="btn-ghost" style="color:#888;" onclick="showScreen('screen-role-mgmt')">✕</button>
+    </div>
+
+    <div style="padding:24px;">
+      <!-- Step indicator -->
+      <div style="margin-bottom:20px;">
+        <p style="font-size:11px;color:#888;margin-bottom:4px;">Step 02 of 03</p>
+        <h2 class="font-sora" style="font-size:18px;font-weight:800;color:#0D0D1A;margin-bottom:10px;">Experience & Skills</h2>
+        <div style="display:flex;gap:4px;">
+          <div style="flex:1;height:4px;border-radius:2px;background:#5B45E0;"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:#5B45E0;"></div>
+          <div style="flex:1;height:4px;border-radius:2px;background:#EDE9FF;"></div>
+        </div>
+      </div>
+
+      <!-- Relevant Skillsets -->
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px;">
+          <span>⭐</span><h3 style="font-weight:700;font-size:13px;">Relevant Skillsets</h3>
+        </div>
+        <p style="font-size:11px;color:#888;margin-bottom:12px;">Select the areas where you have prior experience or high proficiency. This helps us match you with the right team.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" checked style="accent-color:#5B45E0;"/> Event Coordination</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" style="accent-color:#5B45E0;"/> Public Speaking</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" checked style="accent-color:#5B45E0;"/> Budget Management</label>
+          <label style="display:flex;align-items:center;gap:8px;font-size:12px;cursor:pointer;"><input type="checkbox" style="accent-color:#5B45E0;"/> Digital Marketing</label>
+        </div>
+      </div>
+
+      <!-- Experience Portfolio -->
+      <div class="card" style="margin-bottom:14px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px;">
+          <span>📄</span><h3 style="font-weight:700;font-size:13px;">Experience Portfolio</h3>
+        </div>
+        <!-- Upload area -->
+        <div style="border:2px dashed #C4B8FF;border-radius:12px;padding:24px;text-align:center;margin-bottom:10px;cursor:pointer;background:#FAFAFE;">
+          <div style="font-size:28px;margin-bottom:8px;">☁️</div>
+          <p style="font-size:13px;font-weight:600;color:#0D0D1A;margin-bottom:4px;">Upload your Curriculum Vitae</p>
+          <p style="font-size:11px;color:#888;">PDF, DOCX up to 10MB</p>
+          <button class="btn-outline btn-sm" style="margin-top:10px;font-size:11px;">Browse Files</button>
+        </div>
+        <!-- Uploaded file -->
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:#EDE9FF;border-radius:8px;">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:16px;">📄</span>
+            <div><div style="font-size:12px;font-weight:600;color:#0D0D1A;">alex_mentor_cv_2024.pdf</div><div style="font-size:10px;color:#888;">3.8 KB • alex_mentor.edu</div></div>
+          </div>
+          <button style="background:none;border:none;cursor:pointer;color:#EF4444;font-size:16px;">🗑</button>
+        </div>
+      </div>
+
+      <!-- Departmental Context -->
+      <div class="card" style="margin-bottom:20px;">
+        <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px;">
+          <span>🏛</span><h3 style="font-weight:700;font-size:13px;">Departmental Context</h3>
+        </div>
+        <label class="label">Assigned Faculty Advisor</label>
+        <select class="input" style="font-size:12px;"><option value="">Select an advisor...</option><option>Prof. Dr. Kim</option><option>Prof. Sarah Chen</option></select>
+      </div>
+
+      <!-- Navigation -->
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <button class="btn-ghost" onclick="showScreen('screen-role-mgmt')">← Back</button>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-outline btn-sm">Save as Draft</button>
+          <button class="btn-primary btn-sm" onclick="showScreen('screen-confirmation')">Next Step →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 11: Application Confirmation -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-confirmation" style="min-height:100vh;background:#F4F3FF;flex-direction:column;">
+  <div class="topbar">
+    <div class="topbar-logo" onclick="showScreen('screen-discovery')">Academic Curator</div>
+    <div class="topbar-nav">
+      <span class="topbar-nav-item active">Dashboard</span>
+      <span class="topbar-nav-item">My Applications</span>
+      <span class="topbar-nav-item">Available Roles</span>
+    </div>
+    <div class="icon-btn">🔔</div>
+    <div class="icon-btn">⚙️</div>
+  </div>
+
+  <div style="flex:1;overflow-y:auto;padding:32px;max-width:800px;margin:0 auto;width:100%;">
+    <!-- Success badge -->
+    <div style="display:inline-flex;align-items:center;gap:6px;background:#DCFCE7;border:1px solid #BBF7D0;border-radius:20px;padding:4px 12px;margin-bottom:20px;">
+      <span style="color:#16A34A;font-size:12px;">✓</span>
+      <span style="font-size:11px;font-weight:700;color:#16A34A;">Submission Complete</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 180px;gap:24px;align-items:start;margin-bottom:24px;">
+      <div>
+        <h1 class="font-sora" style="font-size:28px;font-weight:800;color:#0D0D1A;margin-bottom:4px;">Application Submitted<br/><span style="color:#5B45E0;">Successfully!</span></h1>
+        <p style="font-size:13px;color:#888;margin-top:6px;">Thank you for your interest in becoming a Event Organizer. Our team has received your application and will review it shortly.</p>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:center;">
+        <div style="width:80px;height:80px;border-radius:20px;background:#EDE9FF;display:flex;align-items:center;justify-content:center;font-size:36px;">📋</div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:20px;">
+      <!-- Application Details -->
+      <div class="card">
+        <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:14px;">📍 Application Details</h3>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <div><p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;">Application ID</p><p style="font-size:13px;font-weight:600;color:#0D0D1A;">#CUR-2024-089</p></div>
+          <div><p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;">Applied Role</p><p style="font-size:13px;font-weight:600;color:#0D0D1A;">Event Organizer</p></div>
+          <div><p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;">Submitted On Date</p><p style="font-size:13px;font-weight:600;color:#0D0D1A;">October 24, 2024</p></div>
+        </div>
+      </div>
+
+      <!-- Application Journey -->
+      <div class="card">
+        <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:14px;">Application Journey</h3>
+        <div style="display:flex;flex-direction:column;gap:0;">
+          <div class="timeline-item">
+            <div class="timeline-dot done">✓</div>
+            <div><div style="font-weight:600;font-size:12px;color:#0D0D1A;">Submitted</div><div style="font-size:11px;color:#888;">Your application is safely in our database.</div></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot pending">2</div>
+            <div><div style="font-weight:600;font-size:12px;color:#888;">Review in Progress</div><div style="font-size:11px;color:#aaa;">A faculty curator is currently reviewing your profile.</div></div>
+          </div>
+          <div class="timeline-item">
+            <div class="timeline-dot pending">3</div>
+            <div><div style="font-weight:600;font-size:12px;color:#888;">Decision</div><div style="font-size:11px;color:#aaa;">You'll be notified of the outcome via email.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notification info -->
+    <div style="background:#FFF7ED;border:1px solid #FED7AA;border-radius:12px;padding:16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <span style="font-size:20px;">📧</span>
+        <p style="font-size:12px;color:#92400E;">You will receive an email notification once a decision has been made. In the meantime, you can track your status in your dashboard.</p>
+      </div>
+      <button class="btn-primary btn-sm" onclick="showScreen('screen-review-progress')">Back to Dashboard</button>
+    </div>
+
+    <!-- Actions -->
+    <div style="display:flex;align-items:center;gap:16px;">
+      <button class="btn-ghost" style="font-size:12px;">↓ Download PDF Receipt</button>
+      <button class="btn-ghost" style="font-size:12px;">↗ Share to LinkedIn</button>
+    </div>
+
+    <p style="font-size:10px;color:#aaa;margin-top:20px;text-align:center;">© 2024 Academic Curator Platform • Student Engagement Division</p>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 12: Review in Progress Dashboard -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-review-progress" style="min-height:100vh;background:#F4F3FF;flex-direction:column;">
+  <div class="topbar">
+    <div class="topbar-logo" onclick="showScreen('screen-discovery')" style="cursor:pointer;">Collage</div>
+    <div class="topbar-nav">
+      <span class="topbar-nav-item" onclick="showScreen('screen-confirmation')">Dashboard</span>
+      <span class="topbar-nav-item active">My Roles</span>
+      <span class="topbar-nav-item">Applications</span>
+    </div>
+    <div class="icon-btn">🔔</div>
+    <div class="icon-btn">⚙️</div>
+  </div>
+
+  <div style="display:flex;flex:1;min-width:0;">
+    <div class="sidebar">
+      <div style="padding:0 4px;margin-bottom:16px;">
+        <div style="font-size:10px;color:#888;">Application Active</div>
+        <div class="avatar" style="background:#5B45E0;margin-top:6px;">AR</div>
+        <div style="font-weight:700;font-size:12px;margin-top:6px;">Alex Rivera</div>
+        <div style="font-size:10px;color:#888;">Entry Lead</div>
+      </div>
+      <div class="sidebar-nav-item"><span class="icon">📊</span><span class="label">Overview</span></div>
+      <div class="sidebar-nav-item active"><span class="icon">📋</span><span class="label">Role Requests</span></div>
+      <div class="sidebar-nav-item"><span class="icon">📍</span><span class="label">Status Tracker</span></div>
+      <div class="sidebar-nav-item"><span class="icon">⚙️</span><span class="label">Settings</span></div>
+      <div style="flex:1"></div>
+      <button class="btn-primary" style="width:100%;justify-content:center;font-size:11px;" onclick="showScreen('screen-role-application')">Create Event</button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:24px;display:grid;grid-template-columns:1fr 240px;gap:20px;align-items:start;">
+      <div>
+        <!-- Status banner -->
+        <div style="display:inline-flex;align-items:center;gap:6px;background:#DCFCE7;border:1px solid #BBF7D0;border-radius:20px;padding:4px 12px;margin-bottom:16px;">
+          <span style="color:#16A34A;font-size:12px;">✓</span>
+          <span style="font-size:11px;font-weight:700;color:#16A34A;">Application Active</span>
+        </div>
+
+        <h1 class="font-sora" style="font-size:22px;font-weight:800;color:#0D0D1A;margin-bottom:4px;">Event Organizer</h1>
+        <p style="font-size:12px;color:#888;margin-bottom:20px;">Your application for the Fall Semester Lead position is currently being reviewed by the Campus Affairs Committee.</p>
+
+        <!-- Review Timeline -->
+        <div class="card" style="margin-bottom:16px;">
+          <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;margin-bottom:16px;">🗓 Review Timeline</h3>
+          <div>
+            <div class="timeline-item">
+              <div class="timeline-dot done">✓</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;color:#0D0D1A;">Submission</div>
+                <div style="font-size:11px;color:#888;">Application received on Oct 12, 2023</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot done">✓</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;color:#0D0D1A;">Initial Screening</div>
+                <div style="font-size:11px;color:#888;">Our team is verifying your experience and eligibility.</div>
+                <div class="badge badge-amber" style="font-size:10px;margin-top:4px;display:inline-flex;">Extended: 3-5 Business Days</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot pending">3</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;color:#888;">Interview</div>
+                <div style="font-size:11px;color:#aaa;">30 mins with the Department Head</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <div class="timeline-dot pending">4</div>
+              <div>
+                <div style="font-weight:600;font-size:13px;color:#888;">Final Decision</div>
+                <div style="font-size:11px;color:#aaa;">Offer or feedback from the committee.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- What to expect + Checklist -->
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+          <div style="background:linear-gradient(135deg,#5B45E0,#7B6FEE);border-radius:14px;padding:20px;">
+            <div style="font-size:16px;margin-bottom:8px;">💡</div>
+            <h3 style="font-weight:700;font-size:13px;color:#fff;margin-bottom:8px;">What to expect?</h3>
+            <p style="font-size:11px;color:rgba(255,255,255,.8);line-height:1.6;">During screening, we look at all your past event contributions and leadership scores. Have your phone handy for interview invites!</p>
+          </div>
+          <div class="card">
+            <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:10px;">Preparation Checklist</h3>
+            <div style="display:flex;flex-direction:column;gap:6px;">
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="color:#5B45E0;">✓</span> Update your portfolio</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="color:#5B45E0;">✓</span> Review Event Guidelines</div>
+              <div style="display:flex;align-items:center;gap:6px;font-size:12px;"><span style="color:#5B45E0;">✓</span> Prepare for potential interview</div>
+            </div>
+            <button class="btn-ghost" style="font-size:11px;margin-top:10px;">View Resource Center →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right sidebar -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Current status -->
+        <div class="card">
+          <p style="font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.04em;margin-bottom:4px;">Current Status</p>
+          <div class="badge badge-amber" style="font-size:11px;display:inline-flex;margin-bottom:8px;">Under Review</div>
+          <p style="font-size:11px;color:#555;">Your application is safely in our database and is under review.</p>
+        </div>
+
+        <!-- Have questions -->
+        <div class="card">
+          <h3 style="font-weight:700;font-size:12px;color:#0D0D1A;margin-bottom:6px;">Have Questions?</h3>
+          <p style="font-size:11px;color:#888;margin-bottom:10px;">Our support team is available 9am–5pm to discuss your application status.</p>
+          <label class="label">More</label>
+          <select class="input" style="font-size:11px;margin-bottom:10px;"><option>Application Inquiry</option></select>
+          <button class="btn-primary btn-sm" style="width:100%;justify-content:center;">Send Inquiry</button>
+        </div>
+
+        <!-- Current active roles -->
+        <div class="card">
+          <h3 style="font-weight:700;font-size:12px;color:#0D0D1A;margin-bottom:10px;">Current Active Roles</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;gap:10px;padding:8px;background:#EDE9FF;border-radius:8px;">
+              <div class="avatar" style="background:#5B45E0;width:28px;height:28px;font-size:10px;">SM</div>
+              <div><div style="font-size:11px;font-weight:600;">Student Member</div><div style="font-size:10px;color:#888;">Active → General</div></div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;padding:8px;background:#E0F9F4;border-radius:8px;">
+              <div class="avatar" style="background:#00D4AA;width:28px;height:28px;font-size:10px;">V</div>
+              <div><div style="font-size:11px;font-weight:600;">Volunteer</div><div style="font-size:10px;color:#888;">Active → Site-Managed</div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Campus promo image -->
+        <div style="background:linear-gradient(135deg,#1a0a2e,#0a1a2e);border-radius:12px;padding:14px;text-align:center;">
+          <p style="font-size:11px;color:rgba(255,255,255,.7);">"The future of Campus events is in your hands."</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================ -->
+<!-- SCREEN 13: Faculty Advisor Dashboard -->
+<!-- ============================================================ -->
+<div class="screen" id="screen-faculty" style="min-height:100vh;background:#F4F3FF;flex-direction:column;">
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:8px;margin-right:8px;">
+      <div style="font-size:11px;color:#888;"><div style="font-weight:600;font-size:12px;color:#0D0D1A;">Faculty Portal</div>Event Management System</div>
+    </div>
+    <div class="topbar-logo">The Academic Curator</div>
+    <div class="topbar-nav" style="flex:1;justify-content:center;">
+      <div class="search-box" style="min-width:200px;">🔍 Search approvals...</div>
+    </div>
+    <div class="icon-btn">🔔</div>
+    <div class="icon-btn">⚙️</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="avatar" style="background:#5B45E0;">EV</div>
+      <div style="font-size:11px;"><div style="font-weight:600;">Dr. Elias Verne</div><div style="color:#888;">Faculty Advisor</div></div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex:1;min-width:0;">
+    <div class="sidebar">
+      <div class="sidebar-nav-item active"><span class="icon">📊</span><span class="label">Overview</span></div>
+      <div class="sidebar-nav-item"><span class="icon">✅</span><span class="label">Pending Approvals</span></div>
+      <div class="sidebar-nav-item"><span class="icon">👥</span><span class="label">Student Tracking</span></div>
+      <div class="sidebar-nav-item"><span class="icon">💰</span><span class="label">Departmental Budget</span></div>
+      <div class="sidebar-nav-item"><span class="icon">⚙️</span><span class="label">Settings</span></div>
+      <div style="flex:1"></div>
+      <div style="border-top:1px solid #EDE9FF;padding-top:12px;display:flex;flex-direction:column;gap:4px;">
+        <div class="sidebar-nav-item"><span class="icon">❓</span><span class="label">Support</span></div>
+        <div class="sidebar-nav-item" onclick="showScreen('screen-discovery')"><span class="icon">↩</span><span class="label">Logout</span></div>
+      </div>
+      <button class="btn-primary" style="margin-top:12px;width:100%;justify-content:center;font-size:11px;" onclick="showScreen('screen-create')">New Approval</button>
+    </div>
+
+    <div style="flex:1;overflow-y:auto;padding:24px;display:grid;grid-template-columns:1fr 240px;gap:20px;align-items:start;">
+      <div>
+        <!-- Header -->
+        <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;">
+          <div>
+            <h1 class="font-sora" style="font-size:22px;font-weight:800;color:#0D0D1A;">Academic Overview</h1>
+            <p style="font-size:12px;color:#888;">Curating the campus experience, one event at a time.</p>
+          </div>
+          <div style="display:flex;gap:12px;">
+            <div class="card card-sm" style="text-align:center;padding:10px 16px;">
+              <div class="font-sora" style="font-size:20px;font-weight:800;color:#5B45E0;">12</div>
+              <div style="font-size:10px;color:#888;">Annual Events</div>
+            </div>
+            <div class="card card-sm" style="text-align:center;padding:10px 16px;">
+              <div class="font-sora" style="font-size:20px;font-weight:800;color:#EF4444;">05</div>
+              <div style="font-size:10px;color:#888;">Pending Review</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending Event Approvals -->
+        <div class="card" style="margin-bottom:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:8px;">
+              <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;">Pending Event Approvals</h3>
+              <span class="badge badge-red" style="font-size:10px;">3 events</span>
+            </div>
+            <button class="btn-ghost" style="font-size:12px;">View All Queue</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#FAFAFA;border-radius:10px;border:1px solid #EDE9FF;">
+              <div style="width:32px;height:32px;border-radius:8px;background:#EDE9FF;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🌸</div>
+              <div style="flex:1;">
+                <div style="font-weight:600;font-size:13px;color:#0D0D1A;">Spring Arts Showcase 2024</div>
+                <div style="font-size:11px;color:#888;">Requested by Arts Dept • 2 hours ago<span style="margin-left:10px;font-weight:600;color:#0D0D1A;">$2,400.00</span></div>
+              </div>
+              <button class="btn-primary btn-sm">Review</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#FAFAFA;border-radius:10px;border-left:3px solid #EF4444;border-top:1px solid #EDE9FF;border-right:1px solid #EDE9FF;border-bottom:1px solid #EDE9FF;">
+              <div style="width:32px;height:32px;border-radius:8px;background:#FEF2F2;display:flex;align-items:center;justify-content:center;flex-shrink:0;">💻</div>
+              <div style="flex:1;">
+                <div style="font-weight:600;font-size:13px;color:#0D0D1A;">International Tech Symposium</div>
+                <div style="font-size:11px;color:#888;">Requested by Computer Science Society • 4 min ago<span style="margin-left:10px;font-weight:600;color:#0D0D1A;">$12,800.00</span></div>
+              </div>
+              <button class="btn-primary btn-sm">Review</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:12px;padding:12px;background:#FAFAFA;border-radius:10px;border:1px solid #EDE9FF;">
+              <div style="width:32px;height:32px;border-radius:8px;background:#E0F9F4;display:flex;align-items:center;justify-content:center;flex-shrink:0;">🌿</div>
+              <div style="flex:1;">
+                <div style="font-weight:600;font-size:13px;color:#0D0D1A;">Campus Sustainability Workshop</div>
+                <div style="font-size:11px;color:#888;">Requested by Env. Club • 3 hours ago<span style="margin-left:10px;font-weight:600;color:#0D0D1A;">$450.05</span></div>
+              </div>
+              <button class="btn-primary btn-sm">Review</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leadership Pipeline -->
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+            <h3 style="font-weight:700;font-size:14px;color:#0D0D1A;">Leadership Pipeline</h3>
+            <div class="icon-btn"><svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M7 1v12M1 7h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></div>
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+            <div style="padding:12px;background:#FAFAFA;border-radius:10px;border:1px solid #EDE9FF;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <div class="avatar" style="background:#5B45E0;width:28px;height:28px;font-size:10px;">MT</div>
+                <div><div style="font-size:12px;font-weight:600;">Marcus Thoma</div><div style="font-size:10px;color:#5B45E0;">Organizer Lead</div></div>
+              </div>
+              <div class="progress" style="margin-bottom:4px;"><div class="progress-fill progress-purple" style="width:48%;"></div></div>
+              <div style="font-size:10px;color:#888;">48%</div>
+            </div>
+            <div style="padding:12px;background:#FAFAFA;border-radius:10px;border:1px solid #EDE9FF;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <div class="avatar" style="background:#F59E0B;width:28px;height:28px;font-size:10px;">SJ</div>
+                <div><div style="font-size:12px;font-weight:600;">Sarah Jenkins</div><div style="font-size:10px;color:#F59E0B;">Awaiting Reviewer</div></div>
+              </div>
+              <div class="progress" style="margin-bottom:4px;"><div class="progress-fill progress-amber" style="width:35%;"></div></div>
+              <div style="font-size:10px;color:#888;">35%</div>
+            </div>
+            <div style="padding:12px;background:#FAFAFA;border-radius:10px;border:1px solid #EDE9FF;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <div class="avatar" style="background:#00D4AA;width:28px;height:28px;font-size:10px;">LO</div>
+                <div><div style="font-size:12px;font-weight:600;">Liam Oste</div><div style="font-size:10px;color:#888;">Certification</div></div>
+              </div>
+              <div class="progress" style="margin-bottom:4px;"><div class="progress-fill progress-teal" style="width:40%;"></div></div>
+              <div style="font-size:10px;color:#888;">40%</div>
+            </div>
+            <div style="padding:12px;background:#FAFAFA;border-radius:10px;border:1px solid #EDE9FF;">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                <div class="avatar" style="background:#EF4444;width:28px;height:28px;font-size:10px;">AO</div>
+                <div><div style="font-size:12px;font-weight:600;">Amara Okafor</div><div style="font-size:10px;color:#888;">Midway Lead</div></div>
+              </div>
+              <div class="progress" style="margin-bottom:4px;"><div class="progress-fill progress-red" style="width:55%;"></div></div>
+              <div style="font-size:10px;color:#888;">55%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right column -->
+      <div style="display:flex;flex-direction:column;gap:14px;">
+        <!-- Department Fund -->
+        <div class="card">
+          <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:12px;">Department Fund</h3>
+          <div style="margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+              <span style="font-size:11px;color:#888;">Budget Utilized</span>
+              <span style="font-size:12px;font-weight:700;color:#0D0D1A;">64%</span>
+            </div>
+            <div class="progress"><div class="progress-fill progress-purple" style="width:64%;"></div></div>
+            <div style="display:flex;justify-content:space-between;margin-top:4px;">
+              <span style="font-size:10px;color:#888;">$128,680</span>
+              <span style="font-size:10px;color:#888;">$200,000 Total</span>
+            </div>
+          </div>
+          <div style="border-top:1px solid #EDE9FF;padding-top:10px;">
+            <h4 style="font-weight:700;font-size:11px;color:#0D0D1A;margin-bottom:8px;">Budget Alerts</h4>
+            <div style="background:#FFF7ED;border-radius:8px;padding:8px;margin-bottom:6px;">
+              <p style="font-size:11px;color:#92400E;font-weight:600;">⚠ Annual Gala Projected Overrun</p>
+              <p style="font-size:10px;color:#92400E;">Current projections exceed allocations by $6,200.</p>
+            </div>
+            <div style="background:#EDE9FF;border-radius:8px;padding:8px;">
+              <p style="font-size:11px;color:#5B45E0;font-weight:600;">📋 Grant Refusal Appeal</p>
+              <p style="font-size:10px;color:#888;">Submit appeal documentation by Nov 30.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Department Activity -->
+        <div class="card">
+          <h3 style="font-weight:700;font-size:13px;color:#0D0D1A;margin-bottom:12px;">Recent Department Activity</h3>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <div style="padding-bottom:8px;border-bottom:1px solid #F7F5FF;">
+              <p style="font-size:11px;color:#0D0D1A;font-weight:600;">Alex Rivera submitted a new proposal<br/>"Outdoor Jazz Night"</p>
+              <p style="font-size:10px;color:#aaa;">1 day, 9:5 Am</p>
+            </div>
+            <div style="padding-bottom:8px;border-bottom:1px solid #F7F5FF;">
+              <p style="font-size:11px;color:#0D0D1A;font-weight:600;">Financial Office cleared the budget for<br/>"Robotics Expo 4.4"</p>
+              <p style="font-size:10px;color:#aaa;">2 hours ago</p>
+            </div>
+            <div style="padding-bottom:8px;border-bottom:1px solid #F7F5FF;">
+              <p style="font-size:11px;color:#0D0D1A;font-weight:600;">Sarah Jenkins completed the "Safety &<br/>Compliance" training module</p>
+              <p style="font-size:10px;color:#aaa;">Yesterday</p>
+            </div>
+            <div>
+              <p style="font-size:11px;color:#0D0D1A;font-weight:600;">New Message from Dean of Students<br/>regarding the Gastronómment Ball.</p>
+              <p style="font-size:10px;color:#aaa;">3 days</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <button style="position:fixed;bottom:24px;right:24px;width:48px;height:48px;border-radius:50%;background:#5B45E0;border:none;color:#fff;font-size:22px;cursor:pointer;box-shadow:0 4px 20px rgba(91,69,224,.4);display:flex;align-items:center;justify-content:center;z-index:50;" onclick="showScreen('screen-create')">+</button>
+</div>
+
+<!-- Quick-access nav -->
+<div
+  style="position:fixed;top:0;right:0;z-index:200;display:flex;flex-wrap:wrap;gap:2px;background:rgba(0,0,0,.7);padding:4px;border-bottom-left-radius:8px;max-width:300px;">
+  <button onclick="showScreen('screen-discovery')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">1.Feed</button>
+  <button onclick="showScreen('screen-analytics')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">2.Analytics</button>
+  <button onclick="showScreen('screen-create')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">3.Create</button>
+  <button onclick="showScreen('screen-event-detail')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">4.Event</button>
+  <button onclick="showScreen('screen-wallet')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">5.Wallet</button>
+  <button onclick="showScreen('screen-qr')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">6.QR</button>
+  <button onclick="showScreen('screen-notifications')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">7.Notifs</button>
+  <button onclick="showScreen('screen-admin')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">8.Admin</button>
+  <button onclick="showScreen('screen-role-mgmt')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">9.Roles</button>
+  <button onclick="showScreen('screen-role-application')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">10.Apply</button>
+  <button onclick="showScreen('screen-confirmation')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">11.Confirm</button>
+  <button onclick="showScreen('screen-review-progress')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">12.Review</button>
+  <button onclick="showScreen('screen-faculty')"
+    style="background:#5B45E0;color:#fff;border:none;border-radius:4px;padding:3px 7px;font-size:9px;cursor:pointer;white-space:nowrap;">13.Faculty</button>
+</div>
+ 
+</body>
+</html>
+
+<!-- ============================================================ -->
+<!-- NAVIGATION JS -->
+<!-- ============================================================ -->
+<script>
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  const target = document.getElementById(id);
+  if (target) {
+    target.style.display = 'flex';
+    target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+
+// Init
+document.addEventListener('DOMContentLoaded', () => {
+  showScreen('screen-discovery');
+
+  // Filter chip interactions
+  document.querySelectorAll('.chip').forEach(chip => {
+    chip.addEventListener('click', function() {
+      const parent = this.closest('.flex, div[style]');
+      if (!parent) return;
+      parent.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+
+  // Toggle interactions
+  document.querySelectorAll('.toggle input').forEach(toggle => {
+    toggle.addEventListener('change', function() {
+      console.log('Toggle changed:', this.checked);
+    });
+  });
+});
+
+// Navigation helper for all screens
+function navigate(screen) { showScreen(screen); }
+</script>
+

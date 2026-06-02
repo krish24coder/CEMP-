@@ -1,0 +1,479 @@
+# QR Ticket System — Backend
+
+A production-ready FastAPI backend for QR-based event ticket generation and verification.  
+Each ticket receives a cryptographically signed QR code that can be scanned and verified in real time.
+
+---
+
+## Architecture Overview
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                        CLIENT LAYER                         │
+│           Mobile App / Web Frontend / Scanner App           │
+└────────────────────────────┬────────────────────────────────┘
+                             │ HTTPS
+┌────────────────────────────▼────────────────────────────────┐
+│                    FASTAPI APPLICATION                       │
+│                                                             │
+│  ┌─────────────┐  ┌──────────────┐  ┌──────────────────┐   │
+│  │  /auth/*    │  │  /tickets/*  │  │     /health      │   │
+│  │  Auth API   │  │  Ticket API  │  │   Health Check   │   │
+│  └──────┬──────┘  └──────┬───────┘  └──────────────────┘   │
+│         │                │                                   │
+│  ┌──────▼──────┐  ┌──────▼───────┐                          │
+│  │ UserService │  │TicketService │                          │
+│  └──────┬──────┘  └──────┬───────┘                          │
+│         │                │                                   │
+│  ┌──────▼──────┐  ┌──────▼───────┐  ┌──────────────────┐   │
+│  │  Security   │  │ QR Generator │  │    Helpers       │   │
+│  │  (JWT/bcrypt│  │ (HMAC + PNG) │  │  (ID, paginate) │   │
+│  └─────────────┘  └──────────────┘  └──────────────────┘   │
+│                                                             │
+└────────────────────────────┬────────────────────────────────┘
+                             │
+┌────────────────────────────▼────────────────────────────────┐
+│                        MongoDB                              │
+│          users collection   │   tickets collection          │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### Security Model for QR Codes
+
+```
+Ticket Created
+     │
+     ▼
+ticket_id = "TKT-7F3A2B91"
+     │
+     ▼
+hmac = HMAC-SHA256(key=SECRET_KEY, msg=ticket_id)
+     │
+     ▼
+qr_payload = "TKT-7F3A2B91:<hmac_hex>"   ← encoded into QR image
+     │
+     ▼
+QR PNG generated → base64 → stored in DB + returned to client
+
+
+Scanner reads QR
+     │
+     ▼
+Parse: ticket_id | provided_sig
+     │
+     ▼
+Recompute expected_sig = HMAC-SHA256(SECRET_KEY, ticket_id)
+     │
+     ▼
+hmac.compare_digest(expected_sig, provided_sig)  ← constant-time!
+     │
+  ┌──┴──┐
+  │ OK  │ → DB lookup → check status → atomic mark USED
+  │FAIL │ → reject immediately (no DB hit needed)
+  └─────┘
+```
+
+---
+
+## Folder Structure
+
+```
+qr-ticket-backend/
+├── app/
+│   ├── main.py                   # FastAPI factory, lifespan, middleware
+│   ├── api/
+│   │   ├── dependencies.py       # JWT auth dependency, role guards
+│   │   └── routes/
+│   │       ├── auth.py           # /auth/* endpoints
+│   │       ├── tickets.py        # /tickets/* endpoints
+│   │       └── health.py         # /health endpoint
+│   ├── core/
+│   │   ├── config.py             # Pydantic-Settings (reads .env)
+│   │   ├── security.py           # JWT create/decode, bcrypt helpers
+│   │   └── exceptions.py        # Domain exceptions → HTTP errors
+│   ├── db/
+│   │   └── mongodb.py            # Motor client, connect/disconnect, indexes
+│   ├── models/
+│   │   ├── user.py               # MongoDB user document shape
+│   │   └── ticket.py             # MongoDB ticket document shape
+│   ├── schemas/
+│   │   ├── auth.py               # Request/response Pydantic models (auth)
+│   │   └── ticket.py             # Request/response Pydantic models (tickets)
+│   ├── services/
+│   │   ├── user_service.py       # Auth business logic
+│   │   └── ticket_service.py     # Ticket + QR business logic
+│   └── utils/
+│       ├── qr_generator.py       # QR image gen + HMAC signing/verification
+│       └── helpers.py            # ticket_id gen, pagination, ISO dates
+├── tests/
+│   ├── test_qr.py                # Unit tests (no DB required)
+│   └── test_api.py               # Integration tests (needs mongod)
+├── static/
+│   └── qrcodes/                  # Optional: QR PNGs saved to disk
+├── .env.example
+├── requirements.txt
+├── Dockerfile
+├── docker-compose.yml
+└── pytest.ini
+```
+
+---
+
+## MongoDB Schema
+
+### `users` collection
+
+```json
+{
+  "_id":              "ObjectId",
+  "email":            "string (unique, indexed)",
+  "hashed_password":  "string (bcrypt)",
+  "full_name":        "string",
+  "role":             "user | admin | scanner",
+  "is_active":        "boolean",
+  "is_verified":      "boolean",
+  "created_at":       "ISODate",
+  "updated_at":       "ISODate"
+}
+```
+
+### `tickets` collection
+
+```json
+{
+  "_id":               "ObjectId",
+  "ticket_id":         "string (unique, e.g. TKT-7F3A2B91)",
+  "user_id":           "string (ref → users._id)",
+  "event_id":          "string | null",
+  "event_name":        "string",
+  "event_description": "string | null",
+  "event_date":        "ISODate",
+  "event_venue":       "string",
+  "seat_info":         "string | null",
+  "ticket_type":       "standard | vip | premium",
+  "qr_data":           "string (unique — the HMAC-signed payload)",
+  "qr_image_b64":      "string (data:image/png;base64,...)",
+  "status":            "active | used | expired | cancelled",
+  "scanned_at":        "ISODate | null",
+  "scanned_by":        "string | null (scanner's user_id)",
+  "price":             "number",
+  "currency":          "string (ISO 4217)",
+  "metadata":          "object (extensible)",
+  "expires_at":        "ISODate | null",
+  "created_at":        "ISODate",
+  "updated_at":        "ISODate"
+}
+```
+
+### Indexes
+
+| Collection | Field(s)         | Type   |
+|------------|------------------|--------|
+| users      | email            | unique |
+| users      | created_at       | desc   |
+| tickets    | ticket_id        | unique |
+| tickets    | user_id          | asc    |
+| tickets    | qr_data          | unique |
+| tickets    | status           | asc    |
+| tickets    | event_date       | asc    |
+| tickets    | event_id         | asc    |
+
+---
+
+## Quick Start
+
+### Option 1 — Docker (recommended)
+
+```bash
+# 1. Clone and enter directory
+git clone <repo>
+cd qr-ticket-backend
+
+# 2. Set secret key
+cp .env.example .env
+# Edit .env and set a strong SECRET_KEY (min 32 chars)
+
+# 3. Start everything
+docker compose up --build
+
+# API is live at http://localhost:8000
+# Docs at       http://localhost:8000/docs
+```
+
+### Option 2 — Local Python
+
+```bash
+# Prerequisites: Python 3.12+, MongoDB 7.0 running on localhost:27017
+
+python -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+
+cp .env.example .env               # edit SECRET_KEY at minimum
+mkdir -p static/qrcodes
+
+uvicorn app.main:app --reload --port 8000
+```
+
+---
+
+## API Reference
+
+### Authentication
+
+#### POST `/api/v1/auth/signup`
+```json
+// Request
+{
+  "email": "alex@university.edu",
+  "password": "SecurePass1",
+  "full_name": "Alex Rivera"
+}
+
+// Response 201
+{
+  "message": "Account created successfully.",
+  "user": {
+    "id": "664f1a2b3c4d5e6f7a8b9c0d",
+    "email": "alex@university.edu",
+    "full_name": "Alex Rivera",
+    "role": "user",
+    "is_active": true,
+    "created_at": "2024-10-24T09:00:00+00:00"
+  },
+  "tokens": {
+    "access_token":  "<jwt>",
+    "refresh_token": "<jwt>",
+    "token_type":    "bearer",
+    "expires_in":    3600
+  }
+}
+```
+
+#### POST `/api/v1/auth/login`
+```json
+// Request
+{ "email": "alex@university.edu", "password": "SecurePass1" }
+
+// Response 200
+{ "message": "Login successful.", "tokens": { ... } }
+```
+
+#### GET `/api/v1/auth/me`  *(requires Bearer token)*
+```json
+// Response 200
+{
+  "message": "Profile fetched successfully.",
+  "user": { "id": "...", "email": "...", "role": "user", ... }
+}
+```
+
+#### POST `/api/v1/auth/refresh`
+```json
+// Request
+{ "refresh_token": "<jwt>" }
+
+// Response 200
+{ "message": "Tokens refreshed.", "tokens": { ... } }
+```
+
+---
+
+### Tickets
+
+#### POST `/api/v1/tickets/`  *(requires Bearer token)*
+```json
+// Request
+{
+  "event_name":        "Neuro-Linguistic Interface Design 2024",
+  "event_description": "Annual workshop on human-computer interaction.",
+  "event_date":        "2024-10-24T09:00:00Z",
+  "event_venue":       "Grand Hall, North Campus",
+  "seat_info":         "Row F, Seat 12",
+  "ticket_type":       "vip",
+  "price":             49.99,
+  "currency":          "USD",
+  "expires_at":        "2024-10-25T00:00:00Z"
+}
+
+// Response 201
+{
+  "ticket_id":         "TKT-7F3A2B91",
+  "user_id":           "664f1a2b3c4d5e6f7a8b9c0d",
+  "event_name":        "Neuro-Linguistic Interface Design 2024",
+  "event_date":        "2024-10-24T09:00:00+00:00",
+  "event_venue":       "Grand Hall, North Campus",
+  "seat_info":         "Row F, Seat 12",
+  "ticket_type":       "vip",
+  "status":            "active",
+  "price":             49.99,
+  "currency":          "USD",
+  "qr": {
+    "qr_data":         "TKT-7F3A2B91:a3f9d82c...(hmac hex)...",
+    "qr_image_b64":    "data:image/png;base64,iVBORw0KGgo..."
+  },
+  "scanned_at":        null,
+  "created_at":        "2024-10-24T08:55:00+00:00",
+  "expires_at":        "2024-10-25T00:00:00+00:00",
+  "metadata":          {}
+}
+```
+
+#### GET `/api/v1/tickets/`  *(paginated, current user)*
+```
+GET /api/v1/tickets/?page=1&page_size=10&status=active
+```
+```json
+{
+  "tickets": [
+    {
+      "ticket_id":    "TKT-7F3A2B91",
+      "event_name":   "Neuro-Linguistic Interface Design 2024",
+      "event_date":   "2024-10-24T09:00:00+00:00",
+      "event_venue":  "Grand Hall, North Campus",
+      "seat_info":    "Row F, Seat 12",
+      "ticket_type":  "vip",
+      "status":       "active",
+      "price":        49.99,
+      "currency":     "USD",
+      "qr_image_b64": "data:image/png;base64,...",
+      "is_expired":   false,
+      "badge_color":  "#4F46E5"
+    }
+  ],
+  "total": 3,
+  "page": 1,
+  "page_size": 10
+}
+```
+
+#### GET `/api/v1/tickets/{ticket_id}`
+Returns full `TicketResponse` with `qr.qr_data` and `qr.qr_image_b64`.
+
+#### DELETE `/api/v1/tickets/{ticket_id}`
+```json
+{ "message": "Ticket TKT-7F3A2B91 cancelled successfully." }
+```
+
+#### POST `/api/v1/tickets/verify`  *(admin or scanner role only)*
+```json
+// Request — send the raw string decoded from the QR image
+{ "qr_data": "TKT-7F3A2B91:a3f9d82c...(hmac)..." }
+
+// Response 200 — SUCCESS
+{
+  "valid":           true,
+  "message":         "✅ Ticket verified successfully. Entry granted.",
+  "ticket_id":       "TKT-7F3A2B91",
+  "event_name":      "Neuro-Linguistic Interface Design 2024",
+  "event_date":      "2024-10-24T09:00:00+00:00",
+  "event_venue":     "Grand Hall, North Campus",
+  "seat_info":       "Row F, Seat 12",
+  "ticket_type":     "vip",
+  "holder_name":     "Alex Rivera",
+  "scanned_at":      "2024-10-24T10:05:22+00:00",
+  "previous_status": "active"
+}
+
+// Response 409 — Already scanned
+{ "success": false, "error": "Ticket has already been scanned and marked as used." }
+
+// Response 200 — Invalid / tampered QR
+{ "valid": false, "message": "QR code is invalid or has been tampered with." }
+```
+
+#### GET `/api/v1/tickets/admin/all`  *(admin role only)*
+```
+GET /api/v1/tickets/admin/all?page=1&page_size=50&status=active&event_id=evt_123
+```
+
+---
+
+## User Roles
+
+| Role      | Signup | Book Ticket | View Own Tickets | Verify QR | List All Tickets |
+|-----------|--------|-------------|------------------|-----------|-----------------|
+| `user`    | ✅     | ✅          | ✅               | ❌        | ❌              |
+| `scanner` | —      | ✅          | ✅               | ✅        | ❌              |
+| `admin`   | —      | ✅          | ✅               | ✅        | ✅              |
+
+*Scanner and Admin roles are assigned directly in MongoDB — not via API.*
+
+---
+
+## Running Tests
+
+```bash
+# Unit tests only (no DB needed)
+pytest tests/test_qr.py -v
+
+# Full integration tests (requires mongod)
+pytest tests/test_api.py -v
+
+# All tests with coverage
+pytest --tb=short -q
+```
+
+---
+
+## Frontend Integration
+
+### Displaying the QR on mobile
+
+```html
+<!-- qr_image_b64 from the API response -->
+<img
+  src="{{ ticket.qr_image_b64 }}"
+  alt="Ticket QR Code"
+  style="width:260px; height:260px;"
+/>
+```
+
+```javascript
+// JavaScript example — fetch tickets
+const res = await fetch('/api/v1/tickets/', {
+  headers: { Authorization: `Bearer ${accessToken}` }
+});
+const { tickets } = await res.json();
+// tickets[0].qr_image_b64 is ready for <img src>
+```
+
+### Scanner flow
+
+```javascript
+// After QR library decodes the QR image to a string:
+const qrString = await qrScanner.scan();  // e.g. "TKT-7F3A2B91:a3f9..."
+
+const res = await fetch('/api/v1/tickets/verify', {
+  method: 'POST',
+  headers: {
+    Authorization: `Bearer ${scannerToken}`,
+    'Content-Type': 'application/json',
+  },
+  body: JSON.stringify({ qr_data: qrString }),
+});
+const result = await res.json();
+
+if (result.valid) {
+  showSuccess(`✅ ${result.holder_name} — ${result.seat_info}`);
+} else {
+  showError(result.message);
+}
+```
+
+---
+
+## Environment Variables
+
+| Variable                      | Required | Default              | Description                        |
+|-------------------------------|----------|----------------------|------------------------------------|
+| `SECRET_KEY`                  | ✅       | —                    | JWT signing key (≥ 32 chars)       |
+| `ALGORITHM`                   |          | `HS256`              | JWT algorithm                      |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` |          | `60`                 | Access token lifetime              |
+| `REFRESH_TOKEN_EXPIRE_DAYS`   |          | `7`                  | Refresh token lifetime             |
+| `MONGO_URI`                   |          | `mongodb://localhost` | MongoDB connection string          |
+| `MONGO_DB_NAME`               |          | `qr_ticket_db`       | Database name                      |
+| `QR_BASE_URL`                 |          | —                    | Base URL embedded in QR (optional) |
+| `QR_OUTPUT_DIR`               |          | `static/qrcodes`     | Directory for optional QR PNGs     |
+| `ALLOWED_ORIGINS`             |          | `http://localhost:3000` | Comma-separated CORS origins    |
+| `DEBUG`                       |          | `false`              | Enable debug logging               |
